@@ -155,7 +155,7 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | `OPENAEV` | Public URL, admin account and token, health key, encryption key and salt, IMAP switch |
 | `OPENAEV COLLECTORS`, `OPENAEV INJECTORS` | The collector and injector ids, the optional NVD API key |
 | `XTM ONE` | Public URL, admin account, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
-| `OPENCRQ` | Public URL, tenant of its connectors, admin token, PostgreSQL role, S3 bucket |
+| `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
 
 **Existing deployments.** Updating a stack that ran MinIO or Silo: read [From MinIO or Silo](#from-minio-or-silo) first: its first steps run before the `git pull`.
 
@@ -174,7 +174,7 @@ OPENCTI_PORT=443
 # the same for OPENAEV_*, OPENCRQ_* and XTM_ONE_*
 ```
 
-**OpenCRQ.** Two one-shot services prepare its storage on each start: `opencrq-db-init` creates its role and database in `pgsql`, and `opencrq-bucket-init` its bucket in RustFS. OpenCRQ registers with XTM One with `PLATFORM_REGISTRATION_TOKEN`. Its OpenCTI and OpenAEV connectors feed the tenant `OPENCRQ_TENANT_ID` names: see `.env.sample`. Its limits in this stack:
+**OpenCRQ.** Two one-shot services prepare its storage on each start: `opencrq-db-init` creates its role and database in `pgsql`, and `opencrq-bucket-init` its bucket in RustFS. OpenCRQ registers with XTM One with `PLATFORM_REGISTRATION_TOKEN`. OpenCRQ creates its first tenant at its first start; its OpenCTI and OpenAEV connectors feed it from then on. Its limits in this stack:
 
 - Its session cookie is `Secure`: over plain HTTP, browsers accept it on `localhost` only, so a remote OpenCRQ must be published over TLS (`OPENCRQ_EXTERNAL_SCHEME=https`).
 - The links it shows to OpenCTI and OpenAEV objects use the internal connector URLs (`http://opencti:8080`, `http://openaev:8080`).
