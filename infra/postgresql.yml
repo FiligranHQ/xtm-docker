@@ -17,7 +17,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: openaev
     volumes:
-      - pgsqlshareddata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     restart: always
     healthcheck:
       # Over TCP: on the first start, the temporary server that initialises the volume
@@ -28,4 +28,4 @@ services:
       retries: 5
 
 volumes:
-  pgsqlshareddata:
+  pgdata:

@@ -246,7 +246,7 @@ Stop the stack and copy each volume into an archive in `backup/`:
 ```bash
 docker compose down
 mkdir -p backup
-for v in esdata s3data pgsqlshareddata amqpdata redisdata rsakeys; do
+for v in esdata s3data pgdata amqpdata redisdata rsakeys; do
   docker run --rm -v xtm_$v:/data:ro -v "$PWD/backup":/backup:z alpine tar czf /backup/$v.tar.gz -C /data .
 done
 ```
@@ -258,40 +258,11 @@ To go back, stop the stack, check out the previous version, and restore each vol
 ```bash
 docker compose down
 git checkout <previous version>
-for v in esdata s3data pgsqlshareddata amqpdata redisdata rsakeys; do
+for v in esdata s3data pgdata amqpdata redisdata rsakeys; do
   docker run --rm -v xtm_$v:/data -v "$PWD/backup":/backup:z alpine sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$v.tar.gz -C /data"
 done
 docker compose up -d --remove-orphans
 ```
-
-### From separate PostgreSQL instances
-
-Earlier versions of this stack ran two PostgreSQL containers: `pgsql` for OpenAEV and `pgsql-xtm-one` for XTM One. OpenAEV and XTM One now share one pgvector instance, on a new `pgsqlshareddata` volume, and the old volumes are left untouched. To keep your data, dump both databases **before** you pull the new version:
-
-```bash
-docker compose stop openaev xtm-one xtm-one-worker
-docker compose exec -T pgsql sh -c 'pg_dump -U "$POSTGRES_USER" -Fc openaev' > openaev.dump
-docker compose exec -T pgsql-xtm-one sh -c 'pg_dump -U "$POSTGRES_USER" -Fc xtm_one' > xtm_one.dump
-docker compose down
-```
-
-Then pull the new version, prepare the shared instance (the `xtm-one-db-init` service creates the XTM One role, its database and the pgvector extension), restore both databases and start the stack:
-
-```bash
-git pull
-docker compose run --rm xtm-one-db-init
-docker compose exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d openaev' < openaev.dump
-docker compose exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d xtm_one' < xtm_one.dump
-docker compose up -d
-```
-
-Once both platforms show their data, remove the old volumes (their prefix is your `COMPOSE_PROJECT_NAME`):
-
-```bash
-docker volume rm xtm_pgsqldata xtm_pgsqlxtmonedata
-```
-
-If you started the new version before dumping, your data is still in the old volumes. The `xtm_pgsqlshareddata` volume then holds the databases the platforms created on that start, with everything written to them since, and removing it deletes those writes for good: if you need any of them, dump both databases from `pgsql` first, with the same `pg_dump` commands. Then run `docker compose down`, remove the `xtm_pgsqlshareddata` volume, check out the previous version of this repository, and follow the steps above.
 
 ## Troubleshooting
 
