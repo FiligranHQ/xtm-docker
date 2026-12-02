@@ -192,7 +192,7 @@ COMPOSE_PROFILES=opensandbox
 XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox
 ```
 
-`OPENSANDBOX_API_KEY`, which `init-env.sh` draws, is the key XTM One sends to the server. Then run `docker compose up -d`: `opensandbox` starts, and `xtm-one` and `xtm-one-worker` are recreated with the new setting. The containers it starts run the published images `xtmone/sandbox-python` and `xtmone/sandbox-nodejs` (`XTM_ONE_OPENSANDBOX_IMAGES`), with no network access unless `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` lists domains. Under rootless Podman, set `CONTAINER_ENGINE_SOCKET` to the socket of Podman, such as `$XDG_RUNTIME_DIR/podman/podman.sock`.
+`OPENSANDBOX_API_KEY`, which `init-env.sh` draws, is the key XTM One sends to the server. Then run `docker compose up -d`: `opensandbox` starts, and `xtm-one` and `xtm-one-worker` are recreated with the new setting. The containers it starts have no network access unless `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` lists domains. Under rootless Podman, set `CONTAINER_ENGINE_SOCKET` to the socket of Podman, such as `$XDG_RUNTIME_DIR/podman/podman.sock`.
 
 ## Included modules
 

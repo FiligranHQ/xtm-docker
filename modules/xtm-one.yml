@@ -70,9 +70,7 @@ services:
       - OPENSANDBOX_DOMAIN=opensandbox:8090
       - OPENSANDBOX_PROTOCOL=http
       - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY:-}
-      # XTM One's defaults name images built locally: run the published ones, at the tags
-      # of the XTM One release
-      - OPENSANDBOX_IMAGES=${XTM_ONE_OPENSANDBOX_IMAGES:-python:docker.io/xtmone/sandbox-python:0.4,nodejs:docker.io/xtmone/sandbox-nodejs:0.4}
+      - OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9
       - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW:-}
     # The sandboxes OpenSandbox starts publish their ports on the host, as host.docker.internal
     extra_hosts:
@@ -125,9 +123,7 @@ services:
       - OPENSANDBOX_DOMAIN=opensandbox:8090
       - OPENSANDBOX_PROTOCOL=http
       - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY:-}
-      # XTM One's defaults name images built locally: run the published ones, at the tags
-      # of the XTM One release
-      - OPENSANDBOX_IMAGES=${XTM_ONE_OPENSANDBOX_IMAGES:-python:docker.io/xtmone/sandbox-python:0.4,nodejs:docker.io/xtmone/sandbox-nodejs:0.4}
+      - OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9
       - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW:-}
     # The sandboxes OpenSandbox starts publish their ports on the host, as host.docker.internal
     extra_hosts:
