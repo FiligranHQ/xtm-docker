@@ -116,7 +116,7 @@ docker compose -f init.yml run --rm init
 
 This creates `.env` from [.env.sample](.env.sample), with a random value for every password, key and token, the users of PostgreSQL and RabbitMQ, and mail sent to `localhost` until you set your SMTP server. It runs in a temporary Alpine container, so it needs nothing but Docker, on Linux, macOS and Windows. It prints the URLs and the admin passwords; every secret stays in `.env`, which only you can read. It never overwrites an existing `.env`.
 
-> **Your own values:** edit `.env` afterwards, before the first start, for your host names (`*_HOST`, `*_EXTERNAL_SCHEME`, `*_PORT`), your SMTP server or the admin emails. `OPENCTI_ENCRYPTION_KEY` is a 32-byte base64 key, not a UUID. `PLATFORM_REGISTRATION_TOKEN` is the shared secret that lets OpenCTI, OpenAEV and OpenCRQ register with XTM One: every platform of the stack uses the same value. The full XTM One configuration (admin credentials, the credentials of its PostgreSQL role, S3 bucket, license) lives at the bottom of `.env`.
+> **Your own values:** edit `.env` afterwards, before the first start, for your host names (`*_HOST`, `*_EXTERNAL_SCHEME`, `*_PORT`), your SMTP server or the admin email (`XTM_ADMIN_EMAIL`). `OPENCTI_ENCRYPTION_KEY` is a 32-byte base64 key, not a UUID. `PLATFORM_REGISTRATION_TOKEN` is the shared secret that lets OpenCTI, OpenAEV and OpenCRQ register with XTM One: every platform of the stack uses the same value. The full XTM One configuration (admin password, the credentials of its PostgreSQL role, S3 bucket, license) lives at the bottom of `.env`.
 
 Start the stack:
 
@@ -134,14 +134,14 @@ The first start takes several minutes. It is done when `docker compose ps` shows
 
 | Service | URL | Sign in with |
 |---|---|---|
-| XTM One | http://localhost:8090 | `XTM_ONE_ADMIN_EMAIL` / `XTM_ONE_ADMIN_PASSWORD` |
-| OpenCTI | http://localhost:8080 | `OPENCTI_ADMIN_EMAIL` / `OPENCTI_ADMIN_PASSWORD` |
-| OpenAEV | http://localhost:8081 | `OPENAEV_ADMIN_EMAIL` / `OPENAEV_ADMIN_PASSWORD` |
-| OpenCRQ | http://localhost:8082 | XTM One, as `XTM_ONE_ADMIN_EMAIL` (XTM One's administrator is OpenCRQ's super administrator) |
+| XTM One | http://localhost:8090 | `XTM_ADMIN_EMAIL` / `XTM_ONE_ADMIN_PASSWORD` |
+| OpenCTI | http://localhost:8080 | `XTM_ADMIN_EMAIL` / `OPENCTI_ADMIN_PASSWORD` |
+| OpenAEV | http://localhost:8081 | `XTM_ADMIN_EMAIL` / `OPENAEV_ADMIN_PASSWORD` |
+| OpenCRQ | http://localhost:8082 | XTM One, as `XTM_ADMIN_EMAIL` (XTM One's administrator is OpenCRQ's super administrator) |
 | RabbitMQ management | http://localhost:15672 | `RABBITMQ_DEFAULT_USER` / `RABBITMQ_DEFAULT_PASS` |
 | RustFS (S3) API | http://localhost:9000 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` |
 
-The ports come from `XTM_ONE_PORT`, `OPENCTI_PORT`, `OPENCRQ_PORT` and `OPENAEV_PORT` in `.env`. The OpenAEV host port is also written in `modules/openaev.yml` (`8081:8080`): change both together. Keep `XTM_ONE_ADMIN_EMAIL` equal to the admin email of the other products, so the users match between them.
+The ports come from `XTM_ONE_PORT`, `OPENCTI_PORT`, `OPENCRQ_PORT` and `OPENAEV_PORT` in `.env`. The OpenAEV host port is also written in `modules/openaev.yml` (`8081:8080`): change both together. `XTM_ADMIN_EMAIL` is the admin email of XTM One, OpenCTI and OpenAEV, so the users match between them.
 
 ## Configuration
 
@@ -150,12 +150,12 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | Block | Holds |
 |---|---|
 | `DEPENDENCIES` | RustFS, RabbitMQ and PostgreSQL credentials, `ELASTIC_MEMORY_SIZE`, SMTP and IMAP |
-| `COMMON` | `COMPOSE_PROJECT_NAME`, the XTM Composer id, `PLATFORM_REGISTRATION_TOKEN` |
-| `OPENCTI` | Public URL, admin account and token, health key, encryption key |
+| `COMMON` | `COMPOSE_PROJECT_NAME`, the XTM Composer id, `PLATFORM_REGISTRATION_TOKEN`, `XTM_ADMIN_EMAIL` |
+| `OPENCTI` | Public URL, admin password and token, health key, encryption key |
 | `OPENCTI CONNECTORS`, `OPENCTI DEFAULT DATA` | The connector ids |
-| `OPENAEV` | Public URL, admin account and token, health key, encryption key and salt, IMAP switch |
+| `OPENAEV` | Public URL, admin password and token, health key, encryption key and salt, IMAP switch |
 | `OPENAEV COLLECTORS`, `OPENAEV INJECTORS` | The collector and injector ids, the optional NVD API key |
-| `XTM ONE` | Public URL, admin account, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
+| `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
 
 **Existing deployments.** If you update a stack that ran MinIO or Silo, read [From MinIO or Silo](#from-minio-or-silo) first. You run its first steps before the `git pull`.

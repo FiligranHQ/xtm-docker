@@ -38,7 +38,7 @@ cat <<MSG
 
   docker compose up -d
 
-Then sign in, once every service is healthy (a few minutes the first time), as $(get OPENCTI_ADMIN_EMAIL):
+Then sign in, once every service is healthy (a few minutes the first time), as $(get XTM_ADMIN_EMAIL):
   XTM One   http://localhost:$(get XTM_ONE_PORT)   password $(get XTM_ONE_ADMIN_PASSWORD)
   OpenCTI   http://localhost:$(get OPENCTI_PORT)   password $(get OPENCTI_ADMIN_PASSWORD)
   OpenAEV   http://localhost:$(get OPENAEV_PORT)   password $(get OPENAEV_ADMIN_PASSWORD)
