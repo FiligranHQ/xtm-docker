@@ -158,8 +158,6 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
 
-A `.env` made for an earlier version of this repository may still have a `COMPOSE_PROFILES` line that names modules, and `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE`. They no longer do anything: `docker compose up -d` always starts the whole stack, and XTM Composer always manages both platforms. Remove them from your `.env`. The only profile left is `opensandbox`: see [OpenSandbox](#opensandbox).
-
 **Memory.** Set `ELASTIC_MEMORY_SIZE` to `2G` on a 16 GB host, `4G` on 32 GB, `8G` on 64 GB and more.
 
 **Workers.** The OpenCTI `worker` service runs 3 replicas (`deploy.replicas` in `modules/opencti.yml`); raise it for a higher ingestion throughput.
@@ -217,7 +215,9 @@ docker compose down -v               # stop and DELETE every volume
 
 ## Upgrade
 
-We make sure that you can start the whole stack from any commit of the `main` branch. To run the latest version:
+We make sure that you can start the whole stack from any commit of the `main` branch. We support an upgrade from a release of this repository to a later one. A stack started before the first release cannot be upgraded: start it again with a new `.env` and new volumes.
+
+To run the latest version:
 
 ```bash
 git pull
@@ -235,7 +235,7 @@ docker compose up -d --remove-orphans
 
 `docker compose pull` is optional. It downloads again an image whose publisher published the same version again, such as a rebuilt third-party image.
 
-Read the release notes of each product before an upgrade, and compare your `.env` with [`.env.sample`](.env.sample). If the new version adds a block to `.env.sample`, set its values in your `.env` before the first start of the new version. For example, a deployment that predates OpenCRQ needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`. Without them, `opencrq-db-init` fails and OpenCRQ does not start.
+Read the release notes of each product before an upgrade, and compare your `.env` with [`.env.sample`](.env.sample). If the new version adds a block to `.env.sample`, set its values in your `.env` before the first start of the new version.
 
 ### Back up before an upgrade
 
