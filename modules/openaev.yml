@@ -19,9 +19,9 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://pgsql:5432/openaev
       - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
       - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
-      - MINIO_ENDPOINT=minio
-      - MINIO_ACCESS-KEY=${MINIO_ROOT_USER}
-      - MINIO_ACCESS-SECRET=${MINIO_ROOT_PASSWORD}
+      - MINIO_ENDPOINT=rustfs
+      - MINIO_ACCESS-KEY=${RUSTFS_ACCESS_KEY}
+      - MINIO_ACCESS-SECRET=${RUSTFS_SECRET_KEY}
       - OPENAEV_RABBITMQ_HOSTNAME=rabbitmq
       - OPENAEV_RABBITMQ_USER=${RABBITMQ_DEFAULT_USER}
       - OPENAEV_RABBITMQ_PASS=${RABBITMQ_DEFAULT_PASS}
@@ -66,7 +66,7 @@ services:
     depends_on:
       pgsql:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy

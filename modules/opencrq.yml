@@ -36,15 +36,15 @@ services:
   opencrq-bucket-init:
     image: docker.io/amazon/aws-cli:2.43.1
     environment:
-      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
-      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
       AWS_DEFAULT_REGION: us-east-1
       OPENCRQ_S3_BUCKET: ${OPENCRQ_S3_BUCKET:-opencrq}
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - aws --endpoint-url http://minio:9000 s3api head-bucket --bucket "$$OPENCRQ_S3_BUCKET" 2>/dev/null || aws --endpoint-url http://minio:9000 s3api create-bucket --bucket "$$OPENCRQ_S3_BUCKET"
+      - aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket "$$OPENCRQ_S3_BUCKET" 2>/dev/null || aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket "$$OPENCRQ_S3_BUCKET"
     depends_on:
-      minio:
+      rustfs:
         condition: service_healthy
     restart: "no"
 
@@ -59,9 +59,9 @@ services:
       - POSTGRES__DATABASE=opencrq
       - POSTGRES__USER=${OPENCRQ_POSTGRES_USER:-opencrq}
       - POSTGRES__PASSWORD=${OPENCRQ_POSTGRES_PASSWORD}
-      - FILE_STORAGE__ENDPOINT=http://minio:9000
-      - FILE_STORAGE__ACCESS_KEY=${MINIO_ROOT_USER}
-      - FILE_STORAGE__SECRET_KEY=${MINIO_ROOT_PASSWORD}
+      - FILE_STORAGE__ENDPOINT=http://rustfs:9000
+      - FILE_STORAGE__ACCESS_KEY=${RUSTFS_ACCESS_KEY}
+      - FILE_STORAGE__SECRET_KEY=${RUSTFS_SECRET_KEY}
       - FILE_STORAGE__BUCKET=${OPENCRQ_S3_BUCKET:-opencrq}
       # Admin token, an admin bearer on the API like OpenCTI's: OpenAEV calls OpenCRQ with it
       - APP__ADMIN__TOKEN=${OPENCRQ_ADMIN_TOKEN}

@@ -19,11 +19,11 @@ services:
       - REDIS__PORT=6379
       - ELASTICSEARCH__URL=http://elasticsearch:9200
       - ELASTICSEARCH__NUMBER_OF_REPLICAS=0
-      - MINIO__ENDPOINT=minio
+      - MINIO__ENDPOINT=rustfs
       - MINIO__PORT=9000
       - MINIO__USE_SSL=false
-      - MINIO__ACCESS_KEY=${MINIO_ROOT_USER}
-      - MINIO__SECRET_KEY=${MINIO_ROOT_PASSWORD}
+      - MINIO__ACCESS_KEY=${RUSTFS_ACCESS_KEY}
+      - MINIO__SECRET_KEY=${RUSTFS_SECRET_KEY}
       - RABBITMQ__HOSTNAME=rabbitmq
       - RABBITMQ__PORT=5672
       - RABBITMQ__PORT_MANAGEMENT=15672
@@ -54,7 +54,7 @@ services:
         condition: service_healthy
       elasticsearch:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy

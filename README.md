@@ -139,7 +139,7 @@ The first start takes several minutes. It is done when `docker compose ps` shows
 | OpenAEV | http://localhost:8081 | `XTM_ADMIN_EMAIL` / `OPENAEV_ADMIN_PASSWORD` |
 | OpenCRQ | http://localhost:8082 | XTM One, as `XTM_ADMIN_EMAIL` (XTM One's administrator is OpenCRQ's super administrator) |
 | RabbitMQ management | http://localhost:15672 | `RABBITMQ_DEFAULT_USER` / `RABBITMQ_DEFAULT_PASS` |
-| RustFS (S3) API | http://localhost:9000 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` |
+| RustFS (S3) API | http://localhost:9000 | `RUSTFS_ACCESS_KEY` / `RUSTFS_SECRET_KEY` |
 
 The ports come from `XTM_ONE_PORT`, `OPENCTI_PORT`, `OPENCRQ_PORT` and `OPENAEV_PORT` in `.env`. The OpenAEV host port is also written in `modules/openaev.yml` (`8081:8080`): change both together. `XTM_ADMIN_EMAIL` is the admin email of XTM One, OpenCTI and OpenAEV, so the users match between them.
 
@@ -157,8 +157,6 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | `OPENAEV COLLECTORS`, `OPENAEV INJECTORS` | The collector and injector ids, the optional NVD API key |
 | `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
-
-**Existing deployments.** If you update a stack that ran MinIO or Silo, read [From MinIO or Silo](#from-minio-or-silo) first. You run its first steps before the `git pull`.
 
 A `.env` made for an earlier version of this repository may still have a `COMPOSE_PROFILES` line that names modules, and `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE`. They no longer do anything: `docker compose up -d` always starts the whole stack, and XTM Composer always manages both platforms. Remove them from your `.env`. The only profile left is `opensandbox`: see [OpenSandbox](#opensandbox).
 
@@ -265,16 +263,6 @@ for v in esdata s3data pgsqlshareddata amqpdata redisdata rsakeys; do
 done
 docker compose up -d --remove-orphans
 ```
-
-### From MinIO or Silo
-
-The `minio` service runs [RustFS](https://rustfs.com), an open source (Apache 2.0) S3-compatible object storage. The service name, the `s3data` volume and the `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` variables keep their former names, so the OpenCTI, OpenAEV, OpenCRQ and XTM One settings do not change.
-
-RustFS does not start on an `s3data` volume written by MinIO or Silo (`Permission denied`: that volume belongs to root, RustFS runs as uid 10001). The volume (`xtm_s3data` with the project name of `.env.sample`) holds the buckets of OpenCTI, OpenAEV, OpenCRQ and XTM One. Back it up and move it with the migration guide listed in the [breaking changes of the OpenCTI documentation](https://docs.opencti.io/latest/deployment/breaking-changes/) (the [OpenAEV breaking changes](https://docs.openaev.io/latest/deployment/breaking-changes/) list the same move) before the next `docker compose up -d` with this compose file, then check a file in each platform. You run the first steps of the guide with the previous compose file. If you update this clone with `git pull`, run them before the pull.
-
-If your stack ran a `pgsql-xtm-one` container (separate PostgreSQL instances), follow [From separate PostgreSQL instances](#from-separate-postgresql-instances) too: dump the databases and back up the storage volume before the pull, and start the stack only once the databases are restored and the storage is moved.
-
-If you start the stack without moving the storage, `docker compose up -d` stops on the unhealthy `minio` service, and `docker compose logs minio` shows `Permission denied`. The data of the volume does not change. The guide explains how to go back to the previous storage service. If your stack ran a `pgsql-xtm-one` container, read the last paragraph of [From separate PostgreSQL instances](#from-separate-postgresql-instances) before running `docker compose up -d` again.
 
 ### From separate PostgreSQL instances
 
