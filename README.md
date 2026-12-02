@@ -98,6 +98,7 @@ Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOS
 Requirements:
 
 - Docker Engine 20.10+ with Docker Compose v2.20.2+, or Podman with podman-compose 1.6.0+
+- Under rootless Podman: set `CONTAINER_ENGINE_SOCKET` in `.env` to the socket of Podman, such as `$XDG_RUNTIME_DIR/podman/podman.sock`. XTM Composer and OpenSandbox start containers through this socket.
 - Minimum 16GB RAM (recommended 32GB for production)
 - At least 50GB available disk space
 - On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation. `modules/xtm-one.yml` sets its platform to `linux/amd64`, so you need nothing else.
@@ -273,7 +274,7 @@ RustFS does not start on an `s3data` volume written by MinIO or Silo (`Permissio
 
 If your stack ran a `pgsql-xtm-one` container (separate PostgreSQL instances), follow [From separate PostgreSQL instances](#from-separate-postgresql-instances) too: dump the databases and back up the storage volume before the pull, and start the stack only once the databases are restored and the storage is moved.
 
-If you start the stack without moving the storage, `docker compose up -d` stops on the unhealthy `minio` service, and `docker compose logs minio` shows `Permission denied`. The data of the volume does not change. The guide explains how to go back to the previous storage service. If your stack ran a `pgsql-xtm-one` container, read the last paragraph of [Upgrade from separate PostgreSQL instances](#from-separate-postgresql-instances) before running `docker compose up -d` again.
+If you start the stack without moving the storage, `docker compose up -d` stops on the unhealthy `minio` service, and `docker compose logs minio` shows `Permission denied`. The data of the volume does not change. The guide explains how to go back to the previous storage service. If your stack ran a `pgsql-xtm-one` container, read the last paragraph of [From separate PostgreSQL instances](#from-separate-postgresql-instances) before running `docker compose up -d` again.
 
 ### From separate PostgreSQL instances
 

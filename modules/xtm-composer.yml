@@ -2,7 +2,7 @@ services:
 
   # Generate RSA key for xtm-composer (PKCS#8 format)
   rsa-key-generator:
-    image: alpine/openssl:3.5.9
+    image: docker.io/alpine/openssl:3.5.9
     volumes:
       - rsakeys:/keys
     entrypoint: ["/bin/ash"]
@@ -16,7 +16,7 @@ services:
 
   # Runs the integrations of OpenCTI and OpenAEV.
   xtm-composer:
-    image: filigran/xtm-composer:3.261127.0
+    image: docker.io/filigran/xtm-composer:3.261127.0
     platform: linux/amd64
     environment:
       - MANAGER__ID=${XTM_COMPOSER_ID}
@@ -32,8 +32,13 @@ services:
       - OPENAEV__TOKEN=${OPENAEV_ADMIN_TOKEN}
       - OPENAEV__DAEMON__SELECTOR=docker
       - OPENAEV__DAEMON__DOCKER__NETWORK_MODE=${COMPOSE_PROJECT_NAME}_default
+    # The socket of the container engine (CONTAINER_ENGINE_SOCKET, such as
+    # $XDG_RUNTIME_DIR/podman/podman.sock under rootless Podman). Unlabeled, so that XTM Composer
+    # can use it on an SELinux host, where the container is then not confined by SELinux.
+    security_opt:
+      - label=disable
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - ${CONTAINER_ENGINE_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
       - rsakeys:/keys:ro  # RSA key mounted as read-only
     depends_on:
       rsa-key-generator:

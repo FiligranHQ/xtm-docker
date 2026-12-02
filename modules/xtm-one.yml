@@ -8,7 +8,7 @@ services:
   # role is not a superuser, and only a superuser can create pgvector (not a trusted
   # extension). Unlike /docker-entrypoint-initdb.d, it also runs on an existing volume.
   xtm-one-db-init:
-    image: pgvector/pgvector:0.8.7-pg17
+    image: docker.io/pgvector/pgvector:0.8.7-pg17
     environment:
       PGHOST: pgsql
       PGUSER: ${POSTGRES_USER}
@@ -36,7 +36,7 @@ services:
   xtm-one:
     # Published for linux/amd64 only: runs through emulation on ARM (Rosetta on Docker Desktop)
     platform: linux/amd64
-    image: xtmone/platform:1.261130.0
+    image: docker.io/xtmone/platform:1.261130.0
     environment:
       - PLATFORM_MODE=xtm_one
       - PLATFORM_REGISTRATION_TOKEN=${PLATFORM_REGISTRATION_TOKEN}
@@ -71,7 +71,7 @@ services:
       - OPENSANDBOX_PROTOCOL=http
       - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY:-}
       # XTM One's defaults name images built locally: run the published ones, at the tags
-      # of the XTM One release (sandbox-python and sandbox-nodejs 0.4 for 1.261119.1)
+      # of the XTM One release
       - OPENSANDBOX_IMAGES=${XTM_ONE_OPENSANDBOX_IMAGES:-python:docker.io/xtmone/sandbox-python:0.4,nodejs:docker.io/xtmone/sandbox-nodejs:0.4}
       - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW:-}
     # The sandboxes OpenSandbox starts publish their ports on the host, as host.docker.internal
@@ -97,7 +97,7 @@ services:
   xtm-one-worker:
     # Published for linux/amd64 only: runs through emulation on ARM (Rosetta on Docker Desktop)
     platform: linux/amd64
-    image: xtmone/worker:1.261130.0
+    image: docker.io/xtmone/worker:1.261130.0
     environment:
       - PLATFORM_MODE=xtm_one
       - PLATFORM_REGISTRATION_TOKEN=${PLATFORM_REGISTRATION_TOKEN}
@@ -126,7 +126,7 @@ services:
       - OPENSANDBOX_PROTOCOL=http
       - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY:-}
       # XTM One's defaults name images built locally: run the published ones, at the tags
-      # of the XTM One release (sandbox-python and sandbox-nodejs 0.4 for 1.261119.1)
+      # of the XTM One release
       - OPENSANDBOX_IMAGES=${XTM_ONE_OPENSANDBOX_IMAGES:-python:docker.io/xtmone/sandbox-python:0.4,nodejs:docker.io/xtmone/sandbox-nodejs:0.4}
       - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW:-}
     # The sandboxes OpenSandbox starts publish their ports on the host, as host.docker.internal
@@ -143,7 +143,7 @@ services:
   # XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox and OPENSANDBOX_API_KEY. It starts those containers
   # through the socket of the container engine, which gives it control of the host's containers.
   opensandbox:
-    image: opensandbox/server:v0.2.1
+    image: docker.io/opensandbox/server:v0.2.1
     profiles: ["opensandbox"]
     environment:
       # The server refuses to start without a key: init-env.sh draws one

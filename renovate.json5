@@ -44,7 +44,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'elasticsearch',
+        'docker.io/library/elasticsearch',
       ],
       allowedVersions: '<10',
       description: 'Keep elasticsearch docker image at version 9.x',
@@ -54,7 +54,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'redis',
+        'docker.io/library/redis',
       ],
       allowedVersions: '<9',
       description: 'Keep redis docker image at version 8.x',
@@ -64,7 +64,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'rabbitmq',
+        'docker.io/library/rabbitmq',
       ],
       // a regex: as an npm semver range, '<5' reads the -management suffix as a pre-release and excludes every tag
       allowedVersions: '/^4\\./',
@@ -75,7 +75,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'rustfs/rustfs',
+        'docker.io/rustfs/rustfs',
       ],
       allowedVersions: '<2',
       description: 'Keep rustfs docker image at version 1.x',
@@ -85,7 +85,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'alpine',
+        'docker.io/library/alpine',
       ],
       allowedVersions: '<4',
       description: 'Keep alpine docker image at version 3.x',
@@ -95,7 +95,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'opensandbox/server',
+        'docker.io/opensandbox/server',
       ],
       allowedVersions: '/^v0\\./',
       description: 'Keep opensandbox server docker image at version 0.x',
@@ -106,7 +106,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'opencti/**',
+        'docker.io/opencti/**',
       ],
       groupName: 'OpenCTI',
       description: 'Update the OpenCTI platform, worker and connectors together',
@@ -116,7 +116,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'openaev/**',
+        'docker.io/openaev/**',
       ],
       groupName: 'OpenAEV',
       description: 'Update the OpenAEV platform, collectors and injectors together',
@@ -126,7 +126,7 @@
         'docker',
       ],
       matchPackageNames: [
-        'xtmone/**',
+        'docker.io/xtmone/**',
       ],
       groupName: 'XTM One',
       description: 'Update the XTM One platform and worker together',
@@ -137,10 +137,10 @@
         'docker',
       ],
       matchPackageNames: [
-        'opencti/**',
-        'openaev/**',
-        'xtmone/**',
-        'filigran/**',
+        'docker.io/opencti/**',
+        'docker.io/openaev/**',
+        'docker.io/xtmone/**',
+        'docker.io/filigran/**',
       ],
       minimumReleaseAge: '0 days',
       description: 'Propose the new releases of the Filigran images at once',

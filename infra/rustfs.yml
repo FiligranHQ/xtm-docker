@@ -5,7 +5,7 @@ services:
   # names, so the settings of the platforms do not change. It does not start on a volume
   # written by MinIO or Silo: see "Upgrade a stack that ran MinIO or Silo" in the README.
   minio:
-    image: rustfs/rustfs:1.0.4
+    image: docker.io/rustfs/rustfs:1.0.4
     volumes:
       - s3data:/data
     ports:

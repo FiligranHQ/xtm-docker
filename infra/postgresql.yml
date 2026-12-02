@@ -4,7 +4,7 @@ services:
     # Shared by OpenAEV (openaev database), XTM One (xtm_one database, created by
     # xtm-one-db-init) and OpenCRQ (opencrq database, created by opencrq-db-init). XTM One
     # needs the pgvector extension.
-    image: pgvector/pgvector:0.8.7-pg17
+    image: docker.io/pgvector/pgvector:0.8.7-pg17
     # OpenAEV (up to 20 connections), XTM One (up to 35 per process, tracing pool
     # included, over 2 web workers and its worker) and OpenCRQ (about 50 at peak)
     # exceed the default of 100

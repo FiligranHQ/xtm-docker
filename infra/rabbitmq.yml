@@ -1,7 +1,7 @@
 services:
 
   rabbitmq:
-    image: rabbitmq:4.3.8-management
+    image: docker.io/library/rabbitmq:4.3.8-management
     environment:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
