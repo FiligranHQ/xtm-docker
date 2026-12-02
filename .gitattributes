@@ -1,2 +1,5 @@
-# The scripts run in Linux containers: keep their line endings Unix, even in a clone made on Windows.
-*.sh text eol=lf
+* text=auto eol=lf
+
+# Windows batch files need CRLF to run
+*.bat text eol=crlf
+*.cmd text eol=crlf
