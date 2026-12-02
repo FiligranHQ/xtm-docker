@@ -4,6 +4,34 @@ services:
   # OPENAEV                 #
   ###########################
 
+  # Role and database of OpenAEV in the shared pgsql instance. The role owns its database and is not a
+  # superuser: OpenAEV's migrations create hstore and pg_trgm, which a database owner can create.
+  openaev-db-init:
+    image: docker.io/pgvector/pgvector:0.8.7-pg17
+    environment:
+      PGHOST: pgsql
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      XTM_ONE_POSTGRES_USER: ${XTM_ONE_POSTGRES_USER}
+      OPENCRQ_POSTGRES_USER: ${OPENCRQ_POSTGRES_USER:-opencrq}
+      OPENAEV_POSTGRES_USER: ${OPENAEV_POSTGRES_USER:-openaev}
+      OPENAEV_POSTGRES_PASSWORD: ${OPENAEV_POSTGRES_PASSWORD}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        [ -n "$$OPENAEV_POSTGRES_PASSWORD" ] || { echo "OPENAEV_POSTGRES_PASSWORD is not set in .env" >&2; exit 1; }
+        [ "$$OPENAEV_POSTGRES_USER" != "$$PGUSER" ] && [ "$$OPENAEV_POSTGRES_USER" != "$$XTM_ONE_POSTGRES_USER" ] && [ "$$OPENAEV_POSTGRES_USER" != "$$OPENCRQ_POSTGRES_USER" ] || { echo "OPENAEV_POSTGRES_USER must differ from POSTGRES_USER, XTM_ONE_POSTGRES_USER and OPENCRQ_POSTGRES_USER: OpenAEV needs a role of its own" >&2; exit 1; }
+        psql -v ON_ERROR_STOP=1 -v role="$$OPENAEV_POSTGRES_USER" -v pw="$$OPENAEV_POSTGRES_PASSWORD" <<'SQL'
+        SELECT format('CREATE ROLE %I LOGIN', :'role') WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') \gexec
+        SELECT format('ALTER ROLE %I PASSWORD %L', :'role', :'pw') \gexec
+        SELECT format('CREATE DATABASE openaev OWNER %I', :'role') WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'openaev') \gexec
+        SQL
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    restart: "no"
+
   openaev:
     image: docker.io/openaev/platform:3.261201.0
     environment:
@@ -17,8 +45,8 @@ services:
       - OPENAEV_ADMIN_ENCRYPTION_SALT=${OPENAEV_ADMIN_ENCRYPTION_SALT}
       - OPENAEV_EXTRA-TRUSTED-CERTS-DIR=/opt/openaev/additional_certs
       - SPRING_DATASOURCE_URL=jdbc:postgresql://pgsql:5432/openaev
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SPRING_DATASOURCE_USERNAME=${OPENAEV_POSTGRES_USER:-openaev}
+      - SPRING_DATASOURCE_PASSWORD=${OPENAEV_POSTGRES_PASSWORD}
       - MINIO_ENDPOINT=rustfs
       - MINIO_ACCESS-KEY=${RUSTFS_ACCESS_KEY}
       - MINIO_ACCESS-SECRET=${RUSTFS_SECRET_KEY}
@@ -64,8 +92,8 @@ services:
     ports:
       - "8081:8080" # If you change the host port (the left one) do not forget to update OPENAEV_BASE-URL in you .env
     depends_on:
-      pgsql:
-        condition: service_healthy
+      openaev-db-init:
+        condition: service_completed_successfully
       rustfs:
         condition: service_healthy
       rabbitmq:

@@ -153,7 +153,7 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | `COMMON` | `COMPOSE_PROJECT_NAME`, the XTM Composer id, `PLATFORM_REGISTRATION_TOKEN`, `XTM_ADMIN_EMAIL` |
 | `OPENCTI` | Public URL, admin password and token, health key, encryption key |
 | `OPENCTI CONNECTORS`, `OPENCTI DEFAULT DATA` | The connector ids |
-| `OPENAEV` | Public URL, admin password and token, health key, encryption key and salt, IMAP switch |
+| `OPENAEV` | Public URL, admin password and token, health key, encryption key and salt, IMAP switch, PostgreSQL role |
 | `OPENAEV COLLECTORS`, `OPENAEV INJECTORS` | The collector and injector ids, the optional NVD API key |
 | `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
@@ -170,6 +170,8 @@ OPENCTI_HOST=opencti.example.com
 OPENCTI_PORT=443
 # the same for OPENAEV_*, OPENCRQ_* and XTM_ONE_*
 ```
+
+**OpenAEV.** The one-shot service `openaev-db-init` creates its role and database in `pgsql` on each start. Set `OPENAEV_POSTGRES_USER` once. If you change it after the first start, the `openaev` database and its tables stay owned by the old role.
 
 **OpenCRQ.** Two one-shot services prepare its storage on each start: `opencrq-db-init` creates its role and database in `pgsql`, and `opencrq-bucket-init` its bucket in RustFS. OpenCRQ registers with XTM One with `PLATFORM_REGISTRATION_TOKEN`. OpenCRQ creates its first tenant at its first start; its OpenCTI and OpenAEV connectors feed it from then on. Its limits in this stack:
 
@@ -266,7 +268,7 @@ docker compose up -d --remove-orphans
 
 ## Troubleshooting
 
-**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=262144` on the host. A one-shot init service (`xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
+**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=262144` on the host. A one-shot init service (`openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
 
 **Check each integration direction.** First, check that the caller reaches the callee on the internal network. Then, check what the callee shows:
 
