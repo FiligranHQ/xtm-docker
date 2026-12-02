@@ -6,7 +6,7 @@
 # Nothing to install but Docker, on Linux, macOS and Windows.
 services:
   init:
-    image: alpine:latest
+    image: alpine:3.24.4
     network_mode: none
     volumes:
       - .:/xtm

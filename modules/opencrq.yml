@@ -7,7 +7,7 @@ services:
   # Role and database of OpenCRQ in the shared pgsql instance. The role owns its database and is not a
   # superuser. Unlike /docker-entrypoint-initdb.d, it also runs on a volume created before OpenCRQ joined.
   opencrq-db-init:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:0.8.7-pg17
     environment:
       PGHOST: pgsql
       PGUSER: ${POSTGRES_USER}
@@ -34,7 +34,7 @@ services:
   # OpenCRQ does not create its bucket in production: it stops at boot when it is missing.
   # RustFS has no client of its own: the AWS CLI speaks its S3 API.
   opencrq-bucket-init:
-    image: amazon/aws-cli:latest
+    image: amazon/aws-cli:2.43.1
     environment:
       AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
       AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
@@ -49,7 +49,7 @@ services:
     restart: "no"
 
   opencrq:
-    image: filigran/opencrq:latest
+    image: filigran/opencrq:0.261130.0
     environment:
       - HTTP_SERVER__HOST=0.0.0.0
       - HTTP_SERVER__PORT=3002

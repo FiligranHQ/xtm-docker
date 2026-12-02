@@ -36,7 +36,7 @@ get() { sed -n "s/^$1=//p" .env; }
 cat <<MSG
 .env created, with its secrets. Start the stack with:
 
-  docker compose up -d --pull always
+  docker compose up -d
 
 Then sign in, once every service is healthy (a few minutes the first time), as $(get OPENCTI_ADMIN_EMAIL):
   XTM One   http://localhost:$(get XTM_ONE_PORT)   password $(get XTM_ONE_ADMIN_PASSWORD)

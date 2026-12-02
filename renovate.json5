@@ -29,6 +29,14 @@
     // vulnerabilityAlerts is disabled since it can cause problems by skipping minimumReleaseAge, schedule and others constraints
     enabled: false,
   },
+  // the stack is split into files that the default pattern of the docker-compose manager does not match
+  'docker-compose': {
+    managerFilePatterns: [
+      'init.yml',
+      'infra/*.yml',
+      'modules/*.yml',
+    ],
+  },
   // the external images are held back as in OpenCTI: an upgrade beyond the allowed versions is a deliberate change of this file
   packageRules: [
     {
@@ -38,8 +46,8 @@
       matchPackageNames: [
         'elasticsearch',
       ],
-      allowedVersions: '<9',
-      description: 'Keep elasticsearch docker image at version 8.x',
+      allowedVersions: '<10',
+      description: 'Keep elasticsearch docker image at version 9.x',
     },
     {
       matchDatasources: [
@@ -48,8 +56,8 @@
       matchPackageNames: [
         'redis',
       ],
-      allowedVersions: '<8.9',
-      description: 'Keep redis docker image at version 8.8.x',
+      allowedVersions: '<9',
+      description: 'Keep redis docker image at version 8.x',
     },
     {
       matchDatasources: [
@@ -58,8 +66,84 @@
       matchPackageNames: [
         'rabbitmq',
       ],
-      allowedVersions: '<4.4',
-      description: 'Keep rabbitmq docker image at version 4.3.x',
+      // a regex: as an npm semver range, '<5' reads the -management suffix as a pre-release and excludes every tag
+      allowedVersions: '/^4\\./',
+      description: 'Keep rabbitmq docker image at version 4.x',
+    },
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'rustfs/rustfs',
+      ],
+      allowedVersions: '<2',
+      description: 'Keep rustfs docker image at version 1.x',
+    },
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'alpine',
+      ],
+      allowedVersions: '<4',
+      description: 'Keep alpine docker image at version 3.x',
+    },
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'opensandbox/server',
+      ],
+      allowedVersions: '/^v0\\./',
+      description: 'Keep opensandbox server docker image at version 0.x',
+    },
+    // the images of one product change together: one pull request moves them all, so every commit of main runs one version of each product
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'opencti/**',
+      ],
+      groupName: 'OpenCTI',
+      description: 'Update the OpenCTI platform, worker and connectors together',
+    },
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'openaev/**',
+      ],
+      groupName: 'OpenAEV',
+      description: 'Update the OpenAEV platform, collectors and injectors together',
+    },
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'xtmone/**',
+      ],
+      groupName: 'XTM One',
+      description: 'Update the XTM One platform and worker together',
+    },
+    // Filigran publishes these images: their new releases need no wait
+    {
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'opencti/**',
+        'openaev/**',
+        'xtmone/**',
+        'filigran/**',
+      ],
+      minimumReleaseAge: '0 days',
+      description: 'Propose the new releases of the Filigran images at once',
     },
   ],
 }

@@ -1,7 +1,7 @@
 services:
 
   elasticsearch:
-    image: elasticsearch:8.19.23
+    image: elasticsearch:9.5.7
     volumes:
       - esdata:/usr/share/elasticsearch/data
     environment:

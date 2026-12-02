@@ -2,7 +2,7 @@ services:
 
   # Generate RSA key for xtm-composer (PKCS#8 format)
   rsa-key-generator:
-    image: alpine/openssl:latest
+    image: alpine/openssl:3.5.9
     volumes:
       - rsakeys:/keys
     entrypoint: ["/bin/ash"]
@@ -16,7 +16,7 @@ services:
 
   # Runs the integrations of OpenCTI and OpenAEV.
   xtm-composer:
-    image: filigran/xtm-composer:latest
+    image: filigran/xtm-composer:3.261127.0
     platform: linux/amd64
     environment:
       - MANAGER__ID=${XTM_COMPOSER_ID}

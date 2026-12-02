@@ -6,9 +6,9 @@
   <a href="https://community.filigran.io"><img src="https://img.shields.io/badge/community-slack-001BDA?style=flat-square&labelColor=0A0C1C&logo=slack&logoColor=white" alt="community"></a>
 </p>
 
-<p align="center"><b>The whole XTM Platform on one machine: XTM One, OpenCTI, OpenAEV and OpenCRQ, wired together by one Docker Compose file.</b></p>
+<p align="center"><b>The whole XTM Platform on one machine: XTM One, OpenCTI, OpenAEV and OpenCRQ, wired together by Docker Compose.</b></p>
 
-This repository runs the four products of the [XTM Platform](https://filigran.io), the open platform for Agentic CTEM, with their workers, connectors, collectors and injectors and one shared infrastructure. Every integration between the products is configured from a single `.env` file: the products register with [XTM One](https://github.com/XTM-One-Platform/xtm-one), [OpenCTI](https://github.com/OpenCTI-Platform/opencti) and [OpenAEV](https://github.com/OpenAEV-Platform/openaev) exchange threats and coverage, and [OpenCRQ](https://github.com/OpenCRQ-Platform/opencrq) reads both to price the risk.
+With this repository, you run the four products of the [XTM Platform](https://filigran.io), the open platform for Agentic CTEM, with their workers, connectors, collectors and injectors and one shared infrastructure. Every integration between the products is configured from a single `.env` file: the products register with [XTM One](https://github.com/XTM-One-Platform/xtm-one), [OpenCTI](https://github.com/OpenCTI-Platform/opencti) and [OpenAEV](https://github.com/OpenAEV-Platform/openaev) exchange threats and coverage, and [OpenCRQ](https://github.com/OpenCRQ-Platform/opencrq) reads both to price the risk.
 
 ## Table of contents
 
@@ -27,7 +27,7 @@ This repository runs the four products of the [XTM Platform](https://filigran.io
 
 ## Part of the XTM Platform
 
-The XTM Platform has five products. Each owns stages of the CTEM loop; XTM One runs the loop across them. This stack runs the first four; XTM Hub is the online library the products connect to.
+The XTM Platform has five products. Each owns stages of the CTEM loop; XTM One runs the loop across them. This stack contains XTM One, OpenCTI, OpenCRQ and OpenAEV. XTM Hub is the online library that the products connect to.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/img/readme/xtm-platform-ctem-dark.svg">
@@ -45,7 +45,7 @@ The XTM Platform has five products. Each owns stages of the CTEM loop; XTM One r
 
 ## Architecture
 
-One Compose project: the four products, their workers and modules, XTM Composer to manage the connectors and collectors, and one shared infrastructure. PostgreSQL holds one database each for OpenAEV, XTM One and OpenCRQ; RustFS (S3) one bucket per product.
+The stack is one Compose project. It contains the four products, their workers and modules, XTM Composer to manage the connectors and collectors, and one shared infrastructure. PostgreSQL holds one database each for OpenAEV, XTM One and OpenCRQ. RustFS (S3) holds one bucket per product.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/img/readme/architecture-dark.svg">
@@ -70,7 +70,7 @@ One Compose project: the four products, their workers and modules, XTM Composer 
 
 ## Integrations
 
-Inside the stack every call goes to the service name (`http://xtm-one:4000`, `http://opencti:8080`, `http://openaev:8080`, `http://opencrq:3002`), so the public host names never need to resolve inside Docker. The credentials come from `.env`; nothing is wired by hand.
+Inside the stack, every call uses the service name as host name (`http://xtm-one:4000`, `http://opencti:8080`, `http://openaev:8080`, `http://opencrq:3002`), so the public host names never need to resolve inside Docker. The credentials come from `.env`; nothing is wired by hand.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/img/readme/integrations-dark.svg">
@@ -91,7 +91,7 @@ Inside the stack every call goes to the service name (`http://xtm-one:4000`, `ht
 | OpenCTI worker and connectors, XTM Composer | OpenCTI | `OPENCTI_ADMIN_TOKEN` | Ingestion and connector management |
 | OpenAEV collectors and injectors, XTM Composer | OpenAEV | `OPENAEV_ADMIN_TOKEN` | Collection, injection and collector management |
 
-The public URLs (`*_EXTERNAL_SCHEME`, `*_HOST`, `*_PORT`) are the identity each product signs its requests with; [XTM Platform integration](https://docs.xtmone.io/latest/deployment/xtm-suite-integration/) explains the public and internal URLs in detail.
+Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOST`, `*_PORT`) as its identity. [XTM Platform integration](https://docs.xtmone.io/latest/deployment/xtm-suite-integration/) explains the public and internal URLs in detail.
 
 ## Quick start
 
@@ -100,7 +100,7 @@ Requirements:
 - Docker Engine 20.10+ with Docker Compose v2.20.2+, or Podman with podman-compose 1.6.0+
 - Minimum 16GB RAM (recommended 32GB for production)
 - At least 50GB available disk space
-- On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation; the compose file pins its platform, so nothing else is needed.
+- On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation. `modules/xtm-one.yml` sets its platform to `linux/amd64`, so you need nothing else.
 
 ```bash
 git clone https://github.com/FiligranHQ/xtm-docker.git && cd xtm-docker
@@ -120,14 +120,14 @@ This creates `.env` from [.env.sample](.env.sample), with a random value for eve
 Start the stack:
 
 ```bash
-docker compose up -d --pull always
+docker compose up -d
 ```
 
-`--pull always` downloads the images first, even if you have run the stack before: Docker Compose would otherwise start an older image kept locally under the same `latest` tag. `docker compose up -d` starts the whole XTM stack: XTM One, OpenCTI, OpenAEV, OpenCRQ, XTM Composer, the default connectors, collectors and injectors, and the shared services. Every module is part of the platform: none is optional.
+Each image in the compose files has the exact version that we test this stack with. `docker compose up -d` starts the whole XTM stack: XTM One, OpenCTI, OpenAEV, OpenCRQ, XTM Composer, the default connectors, collectors and injectors, and the shared services. Every module is part of the platform: none is optional.
 
-`PLATFORM_REGISTRATION_TOKEN` is the secret every product registers with XTM One: keep one value for the whole stack, and never the published default `xtm-default-registration-token`, with which XTM One registers no new platform and withholds the Filigran license from the products.
+Every product registers with XTM One with the secret `PLATFORM_REGISTRATION_TOKEN`. Keep one value for the whole stack. Never keep the published default `xtm-default-registration-token`: with it, XTM One registers no new platform and withholds the Filigran license from the products.
 
-The first start takes several minutes: `docker compose ps` shows every service `healthy` (or `exited (0)` for the one-shot init services) when it is done.
+The first start takes several minutes. It is done when `docker compose ps` shows every service `healthy`, or `exited (0)` for the one-shot init services.
 
 ## Access
 
@@ -157,15 +157,15 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | `XTM ONE` | Public URL, admin account, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
 
-**Existing deployments.** Updating a stack that ran MinIO or Silo: read [From MinIO or Silo](#from-minio-or-silo) first: its first steps run before the `git pull`.
+**Existing deployments.** If you update a stack that ran MinIO or Silo, read [From MinIO or Silo](#from-minio-or-silo) first. You run its first steps before the `git pull`.
 
-A `.env` made for an earlier version of this repository may still have a `COMPOSE_PROFILES` line that names modules, and `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE`. They no longer do anything: the whole stack always starts, and XTM Composer always manages both platforms. Remove them from your `.env`. The only profile left is `opensandbox`: see [OpenSandbox](#opensandbox).
+A `.env` made for an earlier version of this repository may still have a `COMPOSE_PROFILES` line that names modules, and `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE`. They no longer do anything: `docker compose up -d` always starts the whole stack, and XTM Composer always manages both platforms. Remove them from your `.env`. The only profile left is `opensandbox`: see [OpenSandbox](#opensandbox).
 
 **Memory.** Set `ELASTIC_MEMORY_SIZE` to `2G` on a 16 GB host, `4G` on 32 GB, `8G` on 64 GB and more.
 
 **Workers.** The OpenCTI `worker` service runs 3 replicas (`deploy.replicas` in `modules/opencti.yml`); raise it for a higher ingestion throughput.
 
-**External access.** Behind a reverse proxy, set the public URL of each product; the calls inside the stack keep the service names:
+**External access.** Behind a reverse proxy, set the public URL of each product. The calls inside the stack still use the service names:
 
 ```bash
 OPENCTI_EXTERNAL_SCHEME=https
@@ -178,13 +178,13 @@ OPENCTI_PORT=443
 
 - Its session cookie is `Secure`: over plain HTTP, browsers accept it on `localhost` only, so a remote OpenCRQ must be published over TLS (`OPENCRQ_EXTERNAL_SCHEME=https`).
 - The links it shows to OpenCTI and OpenAEV objects use the internal connector URLs (`http://opencti:8080`, `http://openaev:8080`).
-- `OPENCRQ_POSTGRES_USER` is set once: changed after the first start, the `opencrq` database and its tables stay owned by the old role.
+- Set `OPENCRQ_POSTGRES_USER` once. If you change it after the first start, the `opencrq` database and its tables stay owned by the old role.
 - It adds an HTTP and a worker process (heap capped at 512 MB and 4 GB) and about 50 PostgreSQL connections at peak to the `pgsql` instance.
-- The automatic threat feed stream and the admin token as a bearer need OpenCRQ `0.261122.0` or later; the stack runs `filigran/opencrq:latest`. On an older OpenCRQ, link a service account to the connectors in **Integrations** by hand; OpenAEV cannot call it.
+- The automatic threat feed stream and the admin token as a bearer need OpenCRQ `0.261122.0` or later. The OpenCRQ image of the stack is a later version. On an older OpenCRQ, link a service account to the connectors in **Integrations** by hand; OpenAEV cannot call it.
 
 **OpenSandbox.** XTM One runs the code of its agents in a sandbox: custom tools, the code interpreter, and the checks and services an agent starts in a repository workspace. These features are off until an administrator turns them on in XTM One. Without OpenSandbox, custom tools and the code interpreter run their code in a restricted process of the XTM One containers (`XTM_ONE_CUSTOM_TOOL_SANDBOX=auto`), and the checks and services of a repository workspace do not run.
 
-The `opensandbox` profile adds the OpenSandbox server, which starts one isolated container per run. It is off by default: the server mounts the socket of the container engine to start those containers, which gives it control of every container of the host. To run it, set in `.env`:
+With the `opensandbox` profile, the stack also starts the OpenSandbox server. The server starts one isolated container per run. It is off by default: the server mounts the socket of the container engine to start those containers, which gives it control of every container of the host. To run it, set in `.env`:
 
 ```bash
 COMPOSE_PROFILES=opensandbox
@@ -218,23 +218,62 @@ docker compose down -v               # stop and DELETE every volume
 
 ## Upgrade
 
+We make sure that you can start the whole stack from any commit of the `main` branch. To run the latest version:
+
 ```bash
 git pull
-docker compose pull
-docker compose up -d
+docker compose up -d --remove-orphans
 ```
 
-Read the release notes of each product before an upgrade, and compare your `.env` with [`.env.sample`](.env.sample): a new block needs its values before the first start of the new version (a deployment that predates OpenCRQ needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`, or `opencrq-db-init` fails and OpenCRQ does not start).
+To run a given release, check out its tag instead of `git pull`:
+
+```bash
+git checkout <tag>
+docker compose up -d --remove-orphans
+```
+
+`docker compose up -d` downloads the images of the new version. It recreates only the services whose image or settings changed, and the data stays in the volumes. `--remove-orphans` removes the containers of the services that the new version no longer has.
+
+`docker compose pull` is optional. It downloads again an image whose publisher published the same version again, such as a rebuilt third-party image.
+
+Read the release notes of each product before an upgrade, and compare your `.env` with [`.env.sample`](.env.sample). If the new version adds a block to `.env.sample`, set its values in your `.env` before the first start of the new version. For example, a deployment that predates OpenCRQ needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`. Without them, `opencrq-db-init` fails and OpenCRQ does not start.
+
+### Back up before an upgrade
+
+This step is optional. A product can migrate its data at the first start of a new version. A backup lets you go back to the previous version.
+
+Stop the stack and copy each volume into an archive in `backup/`:
+
+```bash
+docker compose down
+mkdir -p backup
+for v in esdata s3data pgsqlshareddata amqpdata redisdata rsakeys; do
+  docker run --rm -v xtm_$v:/data:ro -v "$PWD/backup":/backup:z alpine tar czf /backup/$v.tar.gz -C /data .
+done
+```
+
+`xtm_` is the prefix of the volumes. It comes from `COMPOSE_PROJECT_NAME` in `.env`. Then upgrade as above.
+
+To go back, stop the stack, check out the previous version, and restore each volume from its archive:
+
+```bash
+docker compose down
+git checkout <previous version>
+for v in esdata s3data pgsqlshareddata amqpdata redisdata rsakeys; do
+  docker run --rm -v xtm_$v:/data -v "$PWD/backup":/backup:z alpine sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$v.tar.gz -C /data"
+done
+docker compose up -d --remove-orphans
+```
 
 ### From MinIO or Silo
 
 The `minio` service runs [RustFS](https://rustfs.com), an open source (Apache 2.0) S3-compatible object storage. The service name, the `s3data` volume and the `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` variables keep their former names, so the OpenCTI, OpenAEV, OpenCRQ and XTM One settings do not change.
 
-RustFS does not start on an `s3data` volume written by MinIO or Silo (`Permission denied`: that volume belongs to root, RustFS runs as uid 10001). The volume (`xtm_s3data` with the project name of `.env.sample`) holds the buckets of OpenCTI, OpenAEV, OpenCRQ and XTM One. Back it up and move it with the migration guide listed in the [breaking changes of the OpenCTI documentation](https://docs.opencti.io/latest/deployment/breaking-changes/) (the [OpenAEV breaking changes](https://docs.openaev.io/latest/deployment/breaking-changes/) list the same move) before the next `docker compose up -d` with this compose file, then check a file in each platform. The guide's first steps run with the previous compose file: if you update this clone with `git pull`, run them before the pull.
+RustFS does not start on an `s3data` volume written by MinIO or Silo (`Permission denied`: that volume belongs to root, RustFS runs as uid 10001). The volume (`xtm_s3data` with the project name of `.env.sample`) holds the buckets of OpenCTI, OpenAEV, OpenCRQ and XTM One. Back it up and move it with the migration guide listed in the [breaking changes of the OpenCTI documentation](https://docs.opencti.io/latest/deployment/breaking-changes/) (the [OpenAEV breaking changes](https://docs.openaev.io/latest/deployment/breaking-changes/) list the same move) before the next `docker compose up -d` with this compose file, then check a file in each platform. You run the first steps of the guide with the previous compose file. If you update this clone with `git pull`, run them before the pull.
 
 If your stack ran a `pgsql-xtm-one` container (separate PostgreSQL instances), follow [From separate PostgreSQL instances](#from-separate-postgresql-instances) too: dump the databases and back up the storage volume before the pull, and start the stack only once the databases are restored and the storage is moved.
 
-Started without moving the storage: `docker compose up -d` stops on the unhealthy `minio` service (`docker compose logs minio` shows `Permission denied`), and the data of the volume is unchanged. The guide explains how to go back to the previous storage service. If your stack ran a `pgsql-xtm-one` container, read the last paragraph of [Upgrade from separate PostgreSQL instances](#from-separate-postgresql-instances) before running `docker compose up -d` again.
+If you start the stack without moving the storage, `docker compose up -d` stops on the unhealthy `minio` service, and `docker compose logs minio` shows `Permission denied`. The data of the volume does not change. The guide explains how to go back to the previous storage service. If your stack ran a `pgsql-xtm-one` container, read the last paragraph of [Upgrade from separate PostgreSQL instances](#from-separate-postgresql-instances) before running `docker compose up -d` again.
 
 ### From separate PostgreSQL instances
 
@@ -267,9 +306,9 @@ If you started the new version before dumping, your data is still in the old vol
 
 ## Troubleshooting
 
-**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=262144` on the host. A one-shot init service (`xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down: it usually names the missing `.env` value.
+**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=262144` on the host. A one-shot init service (`xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
 
-**Check each integration direction.** First that the caller reaches the callee on the internal network, then what the callee shows:
+**Check each integration direction.** First, check that the caller reaches the callee on the internal network. Then, check what the callee shows:
 
 | Direction | Reachability | What to look at |
 |---|---|---|
@@ -284,7 +323,7 @@ If you started the new version before dumping, your data is still in the old vol
 
 The `$...` values are read from your shell: export them from `.env` first, or paste them. When every direction is reachable and a product still shows as not connected, check that `PLATFORM_REGISTRATION_TOKEN` and the admin tokens are the same on both sides, that the clocks of the host are synchronised (the tokens between the products live 10 minutes), and see the [XTM One troubleshooting](https://docs.xtmone.io/latest/deployment/troubleshooting/) page.
 
-**OpenAEV fails to register its coverage connector in OpenCTI.** OpenAEV sends a GraphQL introspection query that OpenCTI refuses by default since `7.261109.0`. The compose file allows it on OpenCTI (`APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false`) until a released OpenAEV no longer needs it ([OpenAEV-Platform/openaev#9647](https://github.com/OpenAEV-Platform/openaev/issues/9647)).
+**OpenAEV fails to register its coverage connector in OpenCTI.** OpenAEV sends a GraphQL introspection query that OpenCTI refuses by default since `7.261109.0`. `modules/opencti.yml` allows it on OpenCTI (`APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false`) until a released OpenAEV no longer needs it ([OpenAEV-Platform/openaev#9647](https://github.com/OpenAEV-Platform/openaev/issues/9647)).
 
 ## Community
 
