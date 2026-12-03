@@ -99,14 +99,20 @@ Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOS
 Requirements:
 
 - Docker Engine 20.10+ with Docker Compose v2.20.2+, or Podman with podman-compose 1.6.0+
-- Under rootless Podman: set `CONTAINER_ENGINE_SOCKET` in `.env` to the socket of Podman, such as `$XDG_RUNTIME_DIR/podman/podman.sock`. XTM Composer and OpenSandbox start containers through this socket.
+- Under Podman: prepare the host once, as [Podman](#podman) describes
 - Minimum 16GB RAM (recommended 32GB for production)
 - At least 50GB available disk space
 - On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation. `modules/xtm-one.yml` sets its platform to `linux/amd64`, so you need nothing else.
 
 ```bash
 git clone https://github.com/FiligranHQ/xtm-docker.git && cd xtm-docker
-sudo sysctl -w vm.max_map_count=262144   # Elasticsearch, on Linux hosts
+sudo sysctl -w vm.max_map_count=1048575   # Elasticsearch, on Linux hosts
+```
+
+To keep `vm.max_map_count` after a reboot, write it to a file of `/etc/sysctl.d/`:
+
+```bash
+echo 'vm.max_map_count = 1048575' | sudo tee /etc/sysctl.d/90-xtm-elasticsearch.conf
 ```
 
 Create the configuration:
@@ -130,6 +136,36 @@ Each image in the compose files has the exact version that we test this stack wi
 Every product registers with XTM One with the secret `PLATFORM_REGISTRATION_TOKEN`. Keep one value for the whole stack. Never keep the published default `xtm-default-registration-token`: with it, XTM One registers no new platform and withholds the Filigran license from the products.
 
 The first start takes several minutes. It is done when `docker compose ps` shows every service `healthy`, or `exited (0)` for the one-shot init services.
+
+### Podman
+
+The stack runs on Podman with podman-compose 1.6.0 or later, rootful or rootless. Use `podman compose` in place of `docker compose` in the commands of this page.
+
+Prepare the host once:
+
+1. Turn on the Podman API socket. XTM Composer and OpenSandbox start containers through it.
+   - Rootful, as root: `systemctl enable --now podman.socket`. The socket is `/run/podman/podman.sock`.
+   - Rootless, as the user that runs the stack: `systemctl --user enable --now podman.socket`. The socket is `$XDG_RUNTIME_DIR/podman/podman.sock`, such as `/run/user/1000/podman/podman.sock`.
+2. Set `CONTAINER_ENGINE_SOCKET` in `.env` to that socket.
+3. Turn on `podman-restart.service`: `systemctl enable podman-restart.service` as root, or `systemctl --user enable podman-restart.service` as the rootless user. Without it, Podman does not start the containers again after a reboot, even with `restart: always`.
+4. Rootless only: run `sudo loginctl enable-linger "$USER"`. Without it, the containers stop when the user logs out.
+5. Rootless with OpenSandbox only: load the netfilter modules of its egress sidecar at boot. A rootless Podman cannot load them itself.
+
+   ```bash
+   sudo tee /etc/modules-load.d/90-xtm-opensandbox.conf >/dev/null <<'EOF'
+   xt_REDIRECT
+   nft_redir
+   xt_owner
+   iptable_nat
+   nft_ct
+   nft_reject
+   nft_reject_inet
+   nft_limit
+   nft_fib_inet
+   nft_log
+   EOF
+   sudo systemctl restart systemd-modules-load.service
+   ```
 
 ## Access
 
@@ -191,7 +227,7 @@ COMPOSE_PROFILES=opensandbox
 XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox
 ```
 
-`OPENSANDBOX_API_KEY`, which `init-env.sh` draws, is the key XTM One sends to the server. Then run `docker compose up -d`: `opensandbox` starts, and `xtm-one` and `xtm-one-worker` are recreated with the new setting. The containers it starts have no network access unless `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` lists domains. Under rootless Podman, set `CONTAINER_ENGINE_SOCKET` to the socket of Podman, such as `$XDG_RUNTIME_DIR/podman/podman.sock`.
+`OPENSANDBOX_API_KEY`, which `init-env.sh` draws, is the key XTM One sends to the server. Then run `docker compose up -d`: `opensandbox` starts, and `xtm-one` and `xtm-one-worker` are recreated with the new setting. The containers it starts have no network access unless `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` lists domains. Under Podman, see [Podman](#podman).
 
 ## Included modules
 
@@ -269,7 +305,7 @@ docker compose up -d --remove-orphans
 
 ## Troubleshooting
 
-**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=262144` on the host. A one-shot init service (`openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
+**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=1048575` on the host. A one-shot init service (`openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
 
 **Check each integration direction.** First, check that the caller reaches the callee on the internal network. Then, check what the callee shows:
 
