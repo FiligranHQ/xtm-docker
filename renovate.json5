@@ -97,8 +97,10 @@
       matchPackageNames: [
         'docker.io/opensandbox/server',
       ],
-      allowedVersions: '/^v0\\./',
-      description: 'Keep opensandbox server docker image at version 0.x',
+      // the tags are release-<version>, and release-<version>-rc.<n> for the release candidates
+      versioning: 'regex:^release-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<prerelease>.+))?$',
+      allowedVersions: '/^release-1\\./',
+      description: 'Keep opensandbox server docker image at version 1.x',
     },
     // the images of one product change together: one pull request moves them all, so every commit of main runs one version of each product
     {

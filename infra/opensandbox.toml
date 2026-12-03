@@ -37,7 +37,7 @@ level = "INFO"
 
 [runtime]
 type = "docker"
-execd_image = "docker.io/opensandbox/execd:v1.0.20"
+execd_image = "docker.io/opensandbox/execd:release-1.3.0"
 
 [storage]
 # Allowlist of host path prefixes permitted for bind mounts.
@@ -78,7 +78,7 @@ seccomp_profile = ""
 mode = "direct"
 
 [egress]
-image = "docker.io/opensandbox/egress:v1.1.0"
+image = "docker.io/opensandbox/egress:release-1.3.0"
 # dns+nft adds nftables IP-level enforcement on top of DNS interception.
 # With dns-only, code that connects via a hardcoded IP bypasses the policy.
 mode = "dns+nft"

@@ -6,7 +6,7 @@ services:
   # XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox and OPENSANDBOX_API_KEY. It starts those containers
   # through the socket of the container engine, which gives it control of the host's containers.
   opensandbox:
-    image: docker.io/opensandbox/server:v0.2.1
+    image: docker.io/opensandbox/server:release-1.3.0
     profiles: ["opensandbox"]
     environment:
       # The server refuses to start without a key: init-env.sh draws one
