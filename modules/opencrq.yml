@@ -36,8 +36,8 @@ services:
   opencrq-bucket-init:
     image: docker.io/amazon/aws-cli:2.43.1
     environment:
-      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
-      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
       AWS_DEFAULT_REGION: us-east-1
       OPENCRQ_S3_BUCKET: ${OPENCRQ_S3_BUCKET}
     entrypoint: ["/bin/sh", "-c"]
@@ -60,8 +60,8 @@ services:
       - POSTGRES__USER=${OPENCRQ_POSTGRES_USER}
       - POSTGRES__PASSWORD=${OPENCRQ_POSTGRES_PASSWORD}
       - FILE_STORAGE__ENDPOINT=http://rustfs:9000
-      - FILE_STORAGE__ACCESS_KEY=${RUSTFS_ACCESS_KEY}
-      - FILE_STORAGE__SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - FILE_STORAGE__ACCESS_KEY=${S3_ACCESS_KEY}
+      - FILE_STORAGE__SECRET_KEY=${S3_SECRET_KEY}
       - FILE_STORAGE__BUCKET=${OPENCRQ_S3_BUCKET}
       # Admin token, an admin bearer on the API like OpenCTI's: OpenAEV calls OpenCRQ with it
       - APP__ADMIN__TOKEN=${OPENCRQ_ADMIN_TOKEN}

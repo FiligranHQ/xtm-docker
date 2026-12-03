@@ -48,8 +48,8 @@ services:
       - DATABASE_URL=postgresql+asyncpg://${XTM_ONE_POSTGRES_USER}:${XTM_ONE_POSTGRES_PASSWORD}@pgsql:5432/xtm_one
       - REDIS_URL=redis://redis:6379
       - S3_ENDPOINT=rustfs:9000
-      - S3_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
-      - S3_SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
       - S3_BUCKET=${XTM_ONE_S3_BUCKET}
       - S3_USE_SSL=false
       - LOG_LEVEL=${XTM_ONE_LOG_LEVEL}
@@ -108,8 +108,8 @@ services:
       - DATABASE_URL=postgresql+asyncpg://${XTM_ONE_POSTGRES_USER}:${XTM_ONE_POSTGRES_PASSWORD}@pgsql:5432/xtm_one
       - REDIS_URL=redis://redis:6379
       - S3_ENDPOINT=rustfs:9000
-      - S3_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
-      - S3_SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
       - S3_BUCKET=${XTM_ONE_S3_BUCKET}
       - S3_USE_SSL=false
       - LOG_LEVEL=${XTM_ONE_LOG_LEVEL}

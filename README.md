@@ -176,7 +176,7 @@ Prepare the host once:
 | OpenAEV | http://localhost:8081 | `XTM_ADMIN_EMAIL` / `OPENAEV_ADMIN_PASSWORD` |
 | OpenCRQ | http://localhost:8082 | XTM One, as `XTM_ADMIN_EMAIL` (XTM One's administrator is OpenCRQ's super administrator) |
 | RabbitMQ management | http://localhost:15672 | `RABBITMQ_DEFAULT_USER` / `RABBITMQ_DEFAULT_PASS` |
-| RustFS (S3) API | http://localhost:9000 | `RUSTFS_ACCESS_KEY` / `RUSTFS_SECRET_KEY` |
+| RustFS (S3) API | http://localhost:9000 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` |
 
 The ports come from `XTM_ONE_PORT`, `OPENCTI_PORT`, `OPENCRQ_PORT` and `OPENAEV_PORT` in `.env`. The OpenAEV host port is also written in `modules/openaev.yml` (`8081:8080`): change both together. `XTM_ADMIN_EMAIL` is the admin email of XTM One, OpenCTI and OpenAEV, so the users match between them.
 

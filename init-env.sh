@@ -14,7 +14,7 @@ tr -d '\r' < .env.sample | while IFS= read -r line || [ -n "$line" ]; do
   case "$line" in [A-Z]*=*) ;; *) printf '%s\n' "$line"; continue ;; esac
   key=${line%%=*}
   case "$key" in
-    POSTGRES_USER|RABBITMQ_DEFAULT_USER|RUSTFS_ACCESS_KEY) value=xtm ;;
+    POSTGRES_USER|RABBITMQ_DEFAULT_USER|S3_ACCESS_KEY) value=xtm ;;
     SMTP_HOST) value=localhost ;;
     SMTP_PORT) value=25 ;;
     SMTP_AUTH|SMTP_SSL_ENABLE) value=false ;;
