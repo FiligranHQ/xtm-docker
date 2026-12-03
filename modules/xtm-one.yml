@@ -50,11 +50,11 @@ services:
       - S3_ENDPOINT=rustfs:9000
       - S3_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
       - S3_SECRET_KEY=${RUSTFS_SECRET_KEY}
-      - S3_BUCKET=${XTM_ONE_S3_BUCKET:-xtm-one-files}
+      - S3_BUCKET=${XTM_ONE_S3_BUCKET}
       - S3_USE_SSL=false
-      - LOG_LEVEL=${XTM_ONE_LOG_LEVEL:-info}
-      - LOG_FORMAT=${XTM_ONE_LOG_FORMAT:-json}
-      - ENTERPRISE_LICENSE=${XTM_ONE_ENTERPRISE_LICENSE:-}
+      - LOG_LEVEL=${XTM_ONE_LOG_LEVEL}
+      - LOG_FORMAT=${XTM_ONE_LOG_FORMAT}
+      - ENTERPRISE_LICENSE=${XTM_ONE_ENTERPRISE_LICENSE}
       # Internal API endpoints for platform integrations (Docker hostnames)
       - OPENCTI_API_URL=http://opencti:8080
       - OPENAEV_API_URL=http://openaev:8080
@@ -66,11 +66,11 @@ services:
       # Where custom tools and the code interpreter run their code, once an administrator turns
       # them on (both are off by default): `auto` here, `opensandbox` with the opensandbox
       # profile of infra/opensandbox.yml (XTM_ONE_CUSTOM_TOOL_SANDBOX in .env)
-      - CUSTOM_TOOL_SANDBOX=${XTM_ONE_CUSTOM_TOOL_SANDBOX:-auto}
+      - CUSTOM_TOOL_SANDBOX=${XTM_ONE_CUSTOM_TOOL_SANDBOX}
       - OPENSANDBOX_DOMAIN=opensandbox:8090
       - OPENSANDBOX_PROTOCOL=http
-      - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY:-}
-      - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW:-}
+      - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY}
+      - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW}
     # The sandboxes OpenSandbox starts publish their ports on the host, as host.docker.internal
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -110,19 +110,19 @@ services:
       - S3_ENDPOINT=rustfs:9000
       - S3_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
       - S3_SECRET_KEY=${RUSTFS_SECRET_KEY}
-      - S3_BUCKET=${XTM_ONE_S3_BUCKET:-xtm-one-files}
+      - S3_BUCKET=${XTM_ONE_S3_BUCKET}
       - S3_USE_SSL=false
-      - LOG_LEVEL=${XTM_ONE_LOG_LEVEL:-info}
-      - LOG_FORMAT=${XTM_ONE_LOG_FORMAT:-json}
-      - ENTERPRISE_LICENSE=${XTM_ONE_ENTERPRISE_LICENSE:-}
+      - LOG_LEVEL=${XTM_ONE_LOG_LEVEL}
+      - LOG_FORMAT=${XTM_ONE_LOG_FORMAT}
+      - ENTERPRISE_LICENSE=${XTM_ONE_ENTERPRISE_LICENSE}
       # Where custom tools and the code interpreter run their code, once an administrator turns
       # them on (both are off by default): `auto` here, `opensandbox` with the opensandbox
       # profile of infra/opensandbox.yml (XTM_ONE_CUSTOM_TOOL_SANDBOX in .env)
-      - CUSTOM_TOOL_SANDBOX=${XTM_ONE_CUSTOM_TOOL_SANDBOX:-auto}
+      - CUSTOM_TOOL_SANDBOX=${XTM_ONE_CUSTOM_TOOL_SANDBOX}
       - OPENSANDBOX_DOMAIN=opensandbox:8090
       - OPENSANDBOX_PROTOCOL=http
-      - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY:-}
-      - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW:-}
+      - OPENSANDBOX_API_KEY=${OPENSANDBOX_API_KEY}
+      - OPENSANDBOX_NETWORK_ALLOW=${XTM_ONE_OPENSANDBOX_NETWORK_ALLOW}
     # The sandboxes OpenSandbox starts publish their ports on the host, as host.docker.internal
     extra_hosts:
       - "host.docker.internal:host-gateway"

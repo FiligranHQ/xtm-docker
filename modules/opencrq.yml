@@ -14,7 +14,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       PGDATABASE: postgres
       XTM_ONE_POSTGRES_USER: ${XTM_ONE_POSTGRES_USER}
-      OPENCRQ_POSTGRES_USER: ${OPENCRQ_POSTGRES_USER:-opencrq}
+      OPENCRQ_POSTGRES_USER: ${OPENCRQ_POSTGRES_USER}
       OPENCRQ_POSTGRES_PASSWORD: ${OPENCRQ_POSTGRES_PASSWORD}
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -39,7 +39,7 @@ services:
       AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
       AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
       AWS_DEFAULT_REGION: us-east-1
-      OPENCRQ_S3_BUCKET: ${OPENCRQ_S3_BUCKET:-opencrq}
+      OPENCRQ_S3_BUCKET: ${OPENCRQ_S3_BUCKET}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket "$$OPENCRQ_S3_BUCKET" 2>/dev/null || aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket "$$OPENCRQ_S3_BUCKET"
@@ -57,12 +57,12 @@ services:
       - POSTGRES__HOST=pgsql
       - POSTGRES__PORT=5432
       - POSTGRES__DATABASE=opencrq
-      - POSTGRES__USER=${OPENCRQ_POSTGRES_USER:-opencrq}
+      - POSTGRES__USER=${OPENCRQ_POSTGRES_USER}
       - POSTGRES__PASSWORD=${OPENCRQ_POSTGRES_PASSWORD}
       - FILE_STORAGE__ENDPOINT=http://rustfs:9000
       - FILE_STORAGE__ACCESS_KEY=${RUSTFS_ACCESS_KEY}
       - FILE_STORAGE__SECRET_KEY=${RUSTFS_SECRET_KEY}
-      - FILE_STORAGE__BUCKET=${OPENCRQ_S3_BUCKET:-opencrq}
+      - FILE_STORAGE__BUCKET=${OPENCRQ_S3_BUCKET}
       # Admin token, an admin bearer on the API like OpenCTI's: OpenAEV calls OpenCRQ with it
       - APP__ADMIN__TOKEN=${OPENCRQ_ADMIN_TOKEN}
       # Product switcher
@@ -71,7 +71,7 @@ services:
       # XTM One, which OpenCRQ requires: it refuses to start without these three
       - XTM_ONE__URL=http://xtm-one:4000
       - XTM_ONE__TOKEN=${PLATFORM_REGISTRATION_TOKEN}
-      - XTM_ONE__PLATFORM_URL=${OPENCRQ_EXTERNAL_SCHEME:-http}://${OPENCRQ_HOST:-localhost}:${OPENCRQ_PORT:-8082}
+      - XTM_ONE__PLATFORM_URL=${OPENCRQ_EXTERNAL_SCHEME}://${OPENCRQ_HOST}:${OPENCRQ_PORT}
       # OpenCTI and OpenAEV connectors, keyed by the id of the tenant every new OpenCRQ starts with.
       # OpenCRQ creates and binds its "OpenCRQ threat feed" live stream in OpenCTI at start.
       - CONNECTORS__OPENCTI__01a043da-ff47-72c2-aaa4-7da56d85c83e__URL=http://opencti:8080
@@ -79,7 +79,7 @@ services:
       - CONNECTORS__OPENAEV__01a043da-ff47-72c2-aaa4-7da56d85c83e__URL=http://openaev:8080
       - CONNECTORS__OPENAEV__01a043da-ff47-72c2-aaa4-7da56d85c83e__TOKEN=${OPENAEV_ADMIN_TOKEN}
     ports:
-      - "${OPENCRQ_PORT:-8082}:3002"
+      - "${OPENCRQ_PORT}:3002"
     depends_on:
       opencrq-db-init:
         condition: service_completed_successfully

@@ -38,7 +38,7 @@ services:
     security_opt:
       - label=disable
     volumes:
-      - ${CONTAINER_ENGINE_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - ${CONTAINER_ENGINE_SOCKET}:/var/run/docker.sock
       - rsakeys:/keys:ro  # RSA key mounted as read-only
     depends_on:
       rsa-key-generator:

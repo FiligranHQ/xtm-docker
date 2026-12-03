@@ -10,7 +10,7 @@ services:
     profiles: ["opensandbox"]
     environment:
       # The server refuses to start without a key: init-env.sh draws one
-      - OPENSANDBOX_SERVER_API_KEY=${OPENSANDBOX_API_KEY:-}
+      - OPENSANDBOX_SERVER_API_KEY=${OPENSANDBOX_API_KEY}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # The socket of the container engine (CONTAINER_ENGINE_SOCKET, such as
@@ -19,7 +19,7 @@ services:
     security_opt:
       - label=disable
     volumes:
-      - ${CONTAINER_ENGINE_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - ${CONTAINER_ENGINE_SOCKET}:/var/run/docker.sock
       - ./infra/opensandbox.toml:/etc/opensandbox/config.toml:ro,z
     restart: always
     healthcheck:
