@@ -2,7 +2,7 @@ services:
 
   # RustFS, an open source (Apache 2.0) S3-compatible object storage, for the files of every product.
   rustfs:
-    image: docker.io/rustfs/rustfs:1.0.4
+    image: docker.io/rustfs/rustfs:1.0.7
     volumes:
       - s3data:/data
     ports:
