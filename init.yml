@@ -9,7 +9,8 @@ services:
     image: docker.io/library/alpine:3.24.4
     network_mode: none
     volumes:
-      - .:/xtm
+      # Relabeled (z), so that the container can read the checkout and write .env on an SELinux host
+      - .:/xtm:z
     working_dir: /xtm
     # From a copy without carriage returns: a clone made on Windows works too.
     entrypoint: ["sh", "-c", "tr -d '\\r' < init-env.sh | sh"]

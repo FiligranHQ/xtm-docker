@@ -10,9 +10,8 @@ services:
       - "5672:5672"
       - "15672:15672"      
     volumes:
-      - type: bind
-        source: ./infra/rabbitmq.conf
-        target: /etc/rabbitmq/rabbitmq.conf 
+      # Relabeled (z), so that RabbitMQ can read it on an SELinux host
+      - ./infra/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro,z
       - amqpdata:/var/lib/rabbitmq
     restart: always
     healthcheck:
