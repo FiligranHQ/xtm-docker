@@ -9,6 +9,8 @@ include:
     project_directory: .
   - path: infra/rabbitmq.yml
     project_directory: .
+  - path: infra/opensandbox.yml
+    project_directory: .
   - path: modules/xtm-one.yml
     project_directory: .
   - path: modules/opencti.yml

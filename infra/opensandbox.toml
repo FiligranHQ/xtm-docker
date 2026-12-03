@@ -1,4 +1,4 @@
-# OpenSandbox server of the opensandbox profile (modules/xtm-one.yml), as XTM One ships it
+# OpenSandbox server of the opensandbox profile (infra/opensandbox.yml), as XTM One ships it
 # (backend/sandbox/sandbox.docker.toml of XTM One). The API key comes from
 # OPENSANDBOX_API_KEY in .env.
 #
@@ -28,7 +28,7 @@ port = 8090
 #   OPENSANDBOX_SERVER_API_KEY – API key sent by clients in the request header.
 # Server defaults when the variables are absent: host=0.0.0.0, port=8080,
 # api_key=null. From server v0.2.1, an empty api_key stops the server at
-# startup in non-interactive mode (a container): modules/xtm-one.yml sets it
+# startup in non-interactive mode (a container): infra/opensandbox.yml sets it
 # from OPENSANDBOX_API_KEY, which must be set.
 max_sandbox_timeout_seconds = 86400
 

@@ -62,6 +62,7 @@ The stack is one Compose project. It contains the four products, their workers a
 | `infra/postgresql.yml` | PostgreSQL + pgvector |
 | `infra/rustfs.yml` | RustFS (S3) |
 | `infra/rabbitmq.yml` | RabbitMQ, with `infra/rabbitmq.conf` |
+| `infra/opensandbox.yml` | OpenSandbox, with `infra/opensandbox.toml` (`opensandbox` profile only) |
 | `modules/xtm-one.yml` | XTM One, its worker and the initialisation of its database |
 | `modules/opencti.yml` | OpenCTI, its worker and the default OpenCTI connectors |
 | `modules/openaev.yml` | OpenAEV and the default OpenAEV collectors and injectors |
@@ -149,13 +150,13 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 
 | Block | Holds |
 |---|---|
-| `DEPENDENCIES` | RustFS, RabbitMQ and PostgreSQL credentials, `ELASTIC_MEMORY_SIZE`, SMTP and IMAP |
+| `DEPENDENCIES` | RustFS, RabbitMQ and PostgreSQL credentials, `ELASTIC_MEMORY_SIZE`, SMTP and IMAP, the OpenSandbox key and profile |
 | `COMMON` | `COMPOSE_PROJECT_NAME`, the XTM Composer id, `PLATFORM_REGISTRATION_TOKEN`, `XTM_ADMIN_EMAIL` |
 | `OPENCTI` | Public URL, admin password and token, health key, encryption key |
 | `OPENCTI CONNECTORS`, `OPENCTI DEFAULT DATA` | The connector ids |
 | `OPENAEV` | Public URL, admin password and token, health key, encryption key and salt, IMAP switch, PostgreSQL role |
 | `OPENAEV COLLECTORS`, `OPENAEV INJECTORS` | The collector and injector ids, the optional NVD API key |
-| `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch and key |
+| `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
 
 **Memory.** Set `ELASTIC_MEMORY_SIZE` to `2G` on a 16 GB host, `4G` on 32 GB, `8G` on 64 GB and more.
