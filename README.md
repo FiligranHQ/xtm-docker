@@ -139,7 +139,7 @@ The first start takes several minutes. It is done when `docker compose ps` shows
 
 ### Podman
 
-The stack runs on Podman with podman-compose 1.6.0 or later, rootful or rootless. Use `podman compose` in place of `docker compose` in the commands of this page.
+The stack runs on Podman with podman-compose 1.6.0 or later, rootful or rootless. Use `podman compose` in place of `docker compose`, and `podman` in place of `docker`, in the commands of this page.
 
 Prepare the host once:
 
@@ -187,7 +187,7 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | Block | Holds |
 |---|---|
 | `DEPENDENCIES` | RustFS, RabbitMQ and PostgreSQL credentials, `ELASTIC_MEMORY_SIZE`, SMTP and IMAP, the OpenSandbox key and profile |
-| `COMMON` | `COMPOSE_PROJECT_NAME`, the XTM Composer id, `PLATFORM_REGISTRATION_TOKEN`, `XTM_ADMIN_EMAIL` |
+| `COMMON` | `XTM_STACK_GEN`, `COMPOSE_PROJECT_NAME`, the socket of the container engine, the XTM Composer id, `PLATFORM_REGISTRATION_TOKEN`, `XTM_ADMIN_EMAIL` |
 | `OPENCTI` | Public URL, admin password and token, health key, encryption key |
 | `OPENCTI CONNECTORS`, `OPENCTI DEFAULT DATA` | The connector ids |
 | `OPENAEV` | Public URL, admin password and token, health key, encryption key and salt, IMAP switch, PostgreSQL role |
@@ -254,7 +254,9 @@ docker compose down -v               # stop and DELETE every volume
 
 ## Upgrade
 
-We make sure that you can start the whole stack from any commit of the `main` branch. We support an upgrade from a release of this repository to a later one. A stack started before the first release cannot be upgraded: start it again with a new `.env` and new volumes.
+We make sure that you can start the whole stack from any commit of the `main` branch. We support an upgrade from a release of this repository to a later one.
+
+`XTM_STACK_GEN` in `.env` is the generation of your stack. A new generation changes the data in the volumes or the keys of `.env`, and a script of [`upgrade/`](upgrade) moves a stack from one generation to the next. A stack started before the first release has no `XTM_STACK_GEN`: it is generation 0, and [Upgrade a stack of generation 0](#upgrade-a-stack-of-generation-0) explains how to upgrade it.
 
 To run the latest version:
 
@@ -286,7 +288,7 @@ Stop the stack and copy each volume into an archive in `backup/`:
 docker compose down
 mkdir -p backup
 for v in esdata s3data pgdata amqpdata redisdata rsakeys; do
-  docker run --rm -v xtm_$v:/data:ro -v "$PWD/backup":/backup:z alpine tar czf /backup/$v.tar.gz -C /data .
+  docker run --rm -v xtm_$v:/data:ro -v "$PWD/backup":/backup:z docker.io/library/alpine:3.24.4 tar czf /backup/$v.tar.gz -C /data .
 done
 ```
 
@@ -298,10 +300,49 @@ To go back, stop the stack, check out the previous version, and restore each vol
 docker compose down
 git checkout <previous version>
 for v in esdata s3data pgdata amqpdata redisdata rsakeys; do
-  docker run --rm -v xtm_$v:/data -v "$PWD/backup":/backup:z alpine sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$v.tar.gz -C /data"
+  docker run --rm -v xtm_$v:/data -v "$PWD/backup":/backup:z docker.io/library/alpine:3.24.4 sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$v.tar.gz -C /data"
 done
 docker compose up -d --remove-orphans
 ```
+
+### Upgrade a stack of generation 0
+
+Generation 0 is the stack before the first release. It ran Silo for the object storage, its PostgreSQL volume was `pgsqlshareddata`, and OpenAEV connected as the PostgreSQL superuser. The steps below keep your data.
+
+Back up the stack first, as [Back up before an upgrade](#back-up-before-an-upgrade) explains, with `pgsqlshareddata` in place of `pgdata`. Elasticsearch moves from version 8 to version 9. Elasticsearch 8 cannot read the data that Elasticsearch 9 writes, so only the backup lets you go back.
+
+1. Stop the stack, then update this clone:
+
+   ```bash
+   docker compose down
+   git pull
+   ```
+
+2. Upgrade `.env` and the volumes:
+
+   ```bash
+   sh upgrade/gen-0-to-1.sh
+   ```
+
+   Under Podman, run `ENGINE=podman sh upgrade/gen-0-to-1.sh`. The script does not start the stack. It writes `XTM_STACK_GEN=1` in `.env` once every step succeeds. If it fails, run it again: each step checks whether it is done already. It does four steps:
+   - In `.env`, it keeps every value that you set. It renames the keys that changed name, draws the keys that are new, and drops the keys that the stack no longer reads. It lists each change, and it keeps a copy of the previous `.env`. If your products had different admin emails, `XTM_ADMIN_EMAIL` takes the email of XTM One.
+   - It copies the PostgreSQL volume `pgsqlshareddata` to `pgdata`.
+   - It gives the `s3data` volume to the user that runs RustFS. MinIO and Silo wrote it as root, and RustFS does not start on it.
+   - It creates the PostgreSQL role of OpenAEV, and gives it the database of OpenAEV and its tables.
+
+3. Start the stack:
+
+   ```bash
+   docker compose up -d --remove-orphans
+   ```
+
+   `--remove-orphans` removes the `minio` container.
+
+4. Once every product works, remove the former PostgreSQL volume:
+
+   ```bash
+   docker volume rm xtm_pgsqlshareddata
+   ```
 
 ## Troubleshooting
 
