@@ -1,0 +1,55 @@
+services:
+
+  # Generate RSA key for xtm-composer (PKCS#8 format)
+  rsa-key-generator:
+    image: docker.io/alpine/openssl:3.5.9
+    volumes:
+      - rsakeys:/keys
+    entrypoint: ["/bin/ash"]
+    command: ["-c", "if [ ! -f /keys/private_key.pem ]; then openssl genpkey -algorithm RSA -out /keys/private_key.pem -pkeyopt rsa_keygen_bits:4096; fi && tail -f /dev/null"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/keys/private_key.pem"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: always
+
+  # Runs the integrations of OpenCTI and OpenAEV.
+  xtm-composer:
+    image: docker.io/filigran/xtm-composer:3.261127.0
+    platform: linux/amd64
+    environment:
+      - MANAGER__ID=${XTM_COMPOSER_ID}
+      - MANAGER__NAME=OpenCTI Connector Manager
+      - MANAGER__CREDENTIALS_KEY_FILEPATH=/keys/private_key.pem
+      - OPENCTI__ENABLE=true
+      - OPENCTI__URL=http://opencti:8080
+      - OPENCTI__TOKEN=${OPENCTI_ADMIN_TOKEN}
+      - OPENCTI__DAEMON__SELECTOR=docker
+      - OPENCTI__DAEMON__DOCKER__NETWORK_MODE=${COMPOSE_PROJECT_NAME}_default
+      - OPENAEV__ENABLE=true
+      - OPENAEV__URL=http://openaev:8080
+      - OPENAEV__TOKEN=${OPENAEV_ADMIN_TOKEN}
+      - OPENAEV__DAEMON__SELECTOR=docker
+      - OPENAEV__DAEMON__DOCKER__NETWORK_MODE=${COMPOSE_PROJECT_NAME}_default
+    # The socket of the container engine (CONTAINER_ENGINE_SOCKET, such as
+    # $XDG_RUNTIME_DIR/podman/podman.sock under rootless Podman). Unlabeled, so that XTM Composer
+    # can use it on an SELinux host, where the container is then not confined by SELinux.
+    security_opt:
+      - label=disable
+    volumes:
+      - ${CONTAINER_ENGINE_SOCKET}:/var/run/docker.sock
+      - rsakeys:/keys:ro  # RSA key mounted as read-only
+    depends_on:
+      rsa-key-generator:
+        condition: service_healthy
+      opencti:
+        condition: service_healthy
+      openaev:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: always
+
+volumes:
+  rsakeys:

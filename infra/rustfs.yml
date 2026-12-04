@@ -1,0 +1,24 @@
+services:
+
+  # RustFS, an open source (Apache 2.0) S3-compatible object storage, for the files of every product.
+  rustfs:
+    image: docker.io/rustfs/rustfs:1.0.7
+    volumes:
+      - s3data:/data
+    ports:
+      - "9000:9000"
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
+      RUSTFS_OBS_LOG_DIRECTORY: "" # logs to stdout (docker logs) instead of files inside the container
+      RUSTFS_CHECK_UPDATE: "false" # no call to version.rustfs.com at each start
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  s3data:
