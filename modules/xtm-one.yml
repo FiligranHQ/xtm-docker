@@ -36,7 +36,7 @@ services:
   xtm-one:
     # Published for linux/amd64 only: runs through emulation on ARM (Rosetta on Docker Desktop)
     platform: linux/amd64
-    image: docker.io/xtmone/platform:1.261203.0
+    image: docker.io/xtmone/platform:1.261206.1
     environment:
       - PLATFORM_MODE=xtm_one
       - PLATFORM_REGISTRATION_TOKEN=${PLATFORM_REGISTRATION_TOKEN}
@@ -94,7 +94,7 @@ services:
   xtm-one-worker:
     # Published for linux/amd64 only: runs through emulation on ARM (Rosetta on Docker Desktop)
     platform: linux/amd64
-    image: docker.io/xtmone/worker:1.261203.0
+    image: docker.io/xtmone/worker:1.261206.1
     environment:
       - PLATFORM_MODE=xtm_one
       - PLATFORM_REGISTRATION_TOKEN=${PLATFORM_REGISTRATION_TOKEN}

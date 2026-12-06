@@ -2,7 +2,7 @@ services:
 
   # Generate RSA key for xtm-composer (PKCS#8 format)
   rsa-key-generator:
-    image: docker.io/alpine/openssl:3.5.9
+    image: docker.io/alpine/openssl:3.5.10
     volumes:
       - rsakeys:/keys
     entrypoint: ["/bin/ash"]

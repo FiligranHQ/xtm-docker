@@ -288,7 +288,7 @@ Stop the stack and copy each volume into an archive in `backup/`:
 docker compose down
 mkdir -p backup
 for v in esdata s3data pgdata amqpdata redisdata rsakeys; do
-  docker run --rm -v xtm_$v:/data:ro -v "$PWD/backup":/backup:z docker.io/library/alpine:3.24.4 tar czf /backup/$v.tar.gz -C /data .
+  docker run --rm -v xtm_$v:/data:ro -v "$PWD/backup":/backup:z docker.io/library/alpine:3.25.0 tar czf /backup/$v.tar.gz -C /data .
 done
 ```
 
@@ -300,7 +300,7 @@ To go back, stop the stack, check out the previous version, and restore each vol
 docker compose down
 git checkout <previous version>
 for v in esdata s3data pgdata amqpdata redisdata rsakeys; do
-  docker run --rm -v xtm_$v:/data -v "$PWD/backup":/backup:z docker.io/library/alpine:3.24.4 sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$v.tar.gz -C /data"
+  docker run --rm -v xtm_$v:/data -v "$PWD/backup":/backup:z docker.io/library/alpine:3.25.0 sh -c "find /data -mindepth 1 -delete && tar xzf /backup/$v.tar.gz -C /data"
 done
 docker compose up -d --remove-orphans
 ```

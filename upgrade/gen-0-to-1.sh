@@ -19,7 +19,7 @@
 set -eu
 
 ENGINE=${ENGINE:-docker}
-ALPINE=docker.io/library/alpine:3.24.4
+ALPINE=docker.io/library/alpine:3.25.0
 PGVECTOR=docker.io/pgvector/pgvector:0.8.7-pg17
 
 die() { echo "$*" >&2; exit 1; }

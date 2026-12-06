@@ -6,7 +6,7 @@
 # Nothing to install but Docker, on Linux, macOS and Windows.
 services:
   init:
-    image: docker.io/library/alpine:3.24.4
+    image: docker.io/library/alpine:3.25.0
     network_mode: none
     volumes:
       # Relabeled (z), so that the container can read the checkout and write .env on an SELinux host
