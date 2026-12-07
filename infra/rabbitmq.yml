@@ -1,0 +1,26 @@
+services:
+
+  rabbitmq:
+    image: docker.io/library/rabbitmq:4.4.1-management
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+      - RABBITMQ_NODENAME=rabbit01@localhost
+    ports:
+      - "5672:5672"
+      - "15672:15672"      
+    volumes:
+      # Relabeled (z), so that RabbitMQ can read it on an SELinux host
+      - ./infra/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro,z
+      - amqpdata:/var/lib/rabbitmq
+    restart: always
+    healthcheck:
+      # rabbitmq-diagnostics runs as root, and creates the Erlang cookie when it is missing. Podman runs
+      # the first check at once: without the test, a cookie owned by root stops the first start of RabbitMQ.
+      test: ["CMD-SHELL", "test -f /var/lib/rabbitmq/.erlang.cookie && rabbitmq-diagnostics -q ping"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+volumes:
+  amqpdata:

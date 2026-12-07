@@ -4,13 +4,22 @@ on:
   pull_request:
     paths:
       - docker-compose.yml
+      - infra/**
+      - modules/**
+      - init.yml
+      - init-env.sh
       - .env.sample
       - .github/workflows/validate-compose.yml
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate-compose:
@@ -23,3 +32,77 @@ jobs:
           set -euo pipefail
           cp .env.sample .env
           docker compose config --quiet
+          docker compose --profile opensandbox config --quiet
+
+  # The whole stack, under Docker and under rootless Podman, with Docker Compose in both cases.
+  start-stack:
+    name: ${{ matrix.compose }} up
+    needs: validate-compose
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        compose: [docker compose, podman compose]
+    env:
+      COMPOSE: ${{ matrix.compose }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # As in the README: the API socket of rootless Podman, which XTM Composer uses.
+      # podman compose runs Docker Compose, which the runner has.
+      - name: Prepare Podman
+        if: matrix.compose == 'podman compose'
+        run: |
+          set -euo pipefail
+          systemctl --user enable --now podman.socket
+          podman version
+          podman compose version
+
+      # As in the README: the configuration from init.yml, and the Elasticsearch heap for a 16 GB host.
+      - name: Create .env
+        run: |
+          set -euo pipefail
+          $COMPOSE -f init.yml run --rm init
+          sed -i 's/^ELASTIC_MEMORY_SIZE=.*/ELASTIC_MEMORY_SIZE=2G/' .env
+          sudo sysctl -w vm.max_map_count=1048576
+
+      - name: Start the stack
+        run: $COMPOSE up -d
+
+      # Ready: every container is healthy, or running without a health check, or exited with code 0.
+      # The check runs again 2 minutes later, to catch a service that stops after its start.
+      - name: Wait until every service is ready
+        run: |
+          set -euo pipefail
+          not_ready() {
+            $COMPOSE ps -a --format json | jq -s -r 'flatten | .[]
+              | select((.State == "exited" and .ExitCode == 0) | not)
+              | select(.State != "running" or ((.Health // "") != "" and .Health != "healthy"))
+              | "\(.Name) \(.State) \(.Health // "") \(.ExitCode)"'
+          }
+          failed() {
+            $COMPOSE ps -a --format json | jq -s -r 'flatten | .[]
+              | select(.State == "exited" and .ExitCode != 0) | .Name'
+          }
+          wait_ready() {
+            local deadline=$((SECONDS + 1800))
+            while :; do
+              if [ -n "$(failed)" ]; then echo "Exited with an error: $(failed)"; return 1; fi
+              if [ -z "$(not_ready)" ]; then return 0; fi
+              if [ "$SECONDS" -ge "$deadline" ]; then echo "Not ready after 30 minutes:"; not_ready; return 1; fi
+              sleep 15
+            done
+          }
+          wait_ready
+          echo "Every service is ready. Checking again in 2 minutes."
+          sleep 120
+          wait_ready
+
+      - name: Show the services
+        if: always()
+        run: $COMPOSE ps -a
+
+      - name: Show the logs
+        if: failure()
+        run: $COMPOSE logs --no-color --tail 200

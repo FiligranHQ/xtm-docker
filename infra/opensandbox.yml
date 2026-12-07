@@ -1,0 +1,29 @@
+services:
+
+  # Runs the code of XTM One's custom tools, of its code interpreter and of the checks and services
+  # an agent starts in a repository workspace, one container per run. Optional: it starts with the
+  # opensandbox profile only (COMPOSE_PROFILES=opensandbox in .env), together with
+  # XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox and OPENSANDBOX_API_KEY. It starts those containers
+  # through the socket of the container engine, which gives it control of the host's containers.
+  opensandbox:
+    image: docker.io/opensandbox/server:release-1.3.0
+    profiles: ["opensandbox"]
+    environment:
+      # The server refuses to start without a key: init-env.sh draws one
+      - OPENSANDBOX_SERVER_API_KEY=${OPENSANDBOX_API_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # The socket of the container engine (CONTAINER_ENGINE_SOCKET, such as
+    # $XDG_RUNTIME_DIR/podman/podman.sock under rootless Podman). Unlabeled, so that the server
+    # can use it on an SELinux host, where the container is then not confined by SELinux.
+    security_opt:
+      - label=disable
+    volumes:
+      - ${CONTAINER_ENGINE_SOCKET}:/var/run/docker.sock
+      - ./infra/opensandbox.toml:/etc/opensandbox/config.toml:ro,z
+    restart: always
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
