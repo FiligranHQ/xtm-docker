@@ -21,9 +21,15 @@ services:
     volumes:
       - ${CONTAINER_ENGINE_SOCKET}:/var/run/docker.sock
       - ./infra/opensandbox.toml:/etc/opensandbox/config.toml:ro,z
+    # It holds the socket of the container engine: only XTM One and its workers reach it
+    networks:
+      - opensandbox
     restart: always
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health')"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+networks:
+  opensandbox:
