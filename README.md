@@ -98,7 +98,7 @@ Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOS
 
 Requirements:
 
-- Docker Engine 20.10+ with Docker Compose v2.20.2+, or Podman with podman-compose 1.6.0+
+- Docker Engine 20.10+ or Podman, with Docker Compose v2.20.2+
 - Under Podman: prepare the host once, as [Podman](#podman) describes
 - Minimum 16GB RAM (recommended 32GB for production)
 - At least 50GB available disk space
@@ -139,7 +139,9 @@ The first start takes several minutes. It is done when `docker compose ps` shows
 
 ### Podman
 
-The stack runs on Podman with podman-compose 1.6.0 or later. Use `podman compose` in place of `docker compose`, and `podman` in place of `docker`, in the commands of this page.
+The stack runs on Podman with Docker Compose v2.20.2 or later. Install Docker Compose, such as with `sudo dnf install docker-compose` on Fedora. When Docker Compose is installed, `podman compose` runs it and connects it to the Podman socket. Use `podman compose` in place of `docker compose`, and `podman` in place of `docker`, in the commands of this page.
+
+podman-compose 1.6.0 cannot start this stack. It makes each container require the containers of its dependencies. A service that depends on an init service then fails to start, because the init service has already exited.
 
 Run Podman either rootful or rootless, and prepare the host once as the matching section describes.
 
@@ -157,23 +159,6 @@ The containers run as your user, without root privileges. Run every command of t
 1. Turn on the Podman API socket: `systemctl --user enable --now podman.socket`.
 2. Turn on `podman-restart.service`: `systemctl --user enable podman-restart.service`. Without it, Podman does not start the containers again after a reboot, even with `restart: always`.
 3. Let your containers run when you are logged out: `sudo loginctl enable-linger "$USER"`. Without it, the containers stop when you log out.
-4. If you turn on OpenSandbox: load the netfilter modules of its egress sidecar at boot. Rootless Podman cannot load them itself.
-
-   ```bash
-   sudo tee /etc/modules-load.d/90-xtm-opensandbox.conf >/dev/null <<'EOF'
-   xt_REDIRECT
-   nft_redir
-   xt_owner
-   iptable_nat
-   nft_ct
-   nft_reject
-   nft_reject_inet
-   nft_limit
-   nft_fib_inet
-   nft_log
-   EOF
-   sudo systemctl restart systemd-modules-load.service
-   ```
 
 ## Access
 
@@ -235,7 +220,7 @@ COMPOSE_PROFILES=opensandbox
 XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox
 ```
 
-`OPENSANDBOX_API_KEY`, which `init-env.sh` draws, is the key XTM One sends to the server. Then run `docker compose up -d`: `opensandbox` starts, and `xtm-one` and `xtm-one-worker` are recreated with the new setting. The containers it starts have no network access unless `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` lists domains. Under Podman, see [Podman](#podman).
+`OPENSANDBOX_API_KEY`, which `init-env.sh` draws, is the key XTM One sends to the server. Then run `docker compose up -d`: `opensandbox` starts, and `xtm-one` and `xtm-one-worker` are recreated with the new setting. The containers it starts have no network access unless `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` lists domains.
 
 ## Included modules
 
