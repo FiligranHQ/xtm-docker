@@ -100,7 +100,7 @@ Requirements:
 
 - Docker Engine 20.10+ or Podman, with Docker Compose v2.20.2+
 - Under Podman: prepare the host once, as [Podman](#podman) describes
-- Minimum 16GB RAM (recommended 32GB for production)
+- Minimum 32 GB RAM
 - At least 50GB available disk space
 - On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation. `modules/xtm-one.yml` sets its platform to `linux/amd64`, so you need nothing else.
 
@@ -194,7 +194,7 @@ Every setting lives in [`.env.sample`](.env.sample), one block per component:
 | `XTM ONE` | Public URL, admin password, secret key, PostgreSQL role, S3 bucket, enterprise license, logs, the OpenSandbox switch |
 | `OPENCRQ` | Public URL, admin token, PostgreSQL role, S3 bucket |
 
-**Memory.** Set `ELASTIC_MEMORY_SIZE` to `2G` on a 16 GB host, `4G` on 32 GB, `8G` on 64 GB and more.
+**Memory.** Set `ELASTIC_MEMORY_SIZE` to `4G` on a 32 GB host, and to `8G` on 64 GB and more.
 
 **Workers.** The OpenCTI `worker` service runs 3 replicas (`deploy.replicas` in `modules/opencti.yml`); raise it for a higher ingestion throughput.
 
