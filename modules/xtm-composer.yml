@@ -17,7 +17,6 @@ services:
   # Runs the integrations of OpenCTI and OpenAEV.
   xtm-composer:
     image: docker.io/filigran/xtm-composer:3.261127.0
-    platform: linux/amd64
     environment:
       - MANAGER__ID=${XTM_COMPOSER_ID}
       - MANAGER__NAME=OpenCTI Connector Manager
