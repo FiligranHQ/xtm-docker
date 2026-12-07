@@ -139,17 +139,25 @@ The first start takes several minutes. It is done when `docker compose ps` shows
 
 ### Podman
 
-The stack runs on Podman with podman-compose 1.6.0 or later, rootful or rootless. Use `podman compose` in place of `docker compose`, and `podman` in place of `docker`, in the commands of this page.
+The stack runs on Podman with podman-compose 1.6.0 or later. Use `podman compose` in place of `docker compose`, and `podman` in place of `docker`, in the commands of this page.
 
-Prepare the host once:
+Run Podman either rootful or rootless, and prepare the host once as the matching section describes.
 
-1. Turn on the Podman API socket. XTM Composer and OpenSandbox start containers through it.
-   - Rootful, as root: `systemctl enable --now podman.socket`. The socket is `/run/podman/podman.sock`.
-   - Rootless, as the user that runs the stack: `systemctl --user enable --now podman.socket`. The socket is `$XDG_RUNTIME_DIR/podman/podman.sock`, such as `/run/user/1000/podman/podman.sock`.
-2. Set `CONTAINER_ENGINE_SOCKET` in `.env` to that socket.
-3. Turn on `podman-restart.service`: `systemctl enable podman-restart.service` as root, or `systemctl --user enable podman-restart.service` as the rootless user. Without it, Podman does not start the containers again after a reboot, even with `restart: always`.
-4. Rootless only: run `sudo loginctl enable-linger "$USER"`. Without it, the containers stop when the user logs out.
-5. Rootless with OpenSandbox only: load the netfilter modules of its egress sidecar at boot. A rootless Podman cannot load them itself.
+#### Rootful Podman
+
+The containers run as root. Run every command of this page as root, such as `sudo podman compose up -d`.
+
+1. Turn on the Podman API socket: `sudo systemctl enable --now podman.socket`.
+2. Turn on `podman-restart.service`: `sudo systemctl enable podman-restart.service`. Without it, Podman does not start the containers again after a reboot, even with `restart: always`.
+
+#### Rootless Podman
+
+The containers run as your user, without root privileges. Run every command of this page as this user.
+
+1. Turn on the Podman API socket: `systemctl --user enable --now podman.socket`.
+2. Turn on `podman-restart.service`: `systemctl --user enable podman-restart.service`. Without it, Podman does not start the containers again after a reboot, even with `restart: always`.
+3. Let your containers run when you are logged out: `sudo loginctl enable-linger "$USER"`. Without it, the containers stop when you log out.
+4. If you turn on OpenSandbox: load the netfilter modules of its egress sidecar at boot. Rootless Podman cannot load them itself.
 
    ```bash
    sudo tee /etc/modules-load.d/90-xtm-opensandbox.conf >/dev/null <<'EOF'

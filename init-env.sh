@@ -8,6 +8,14 @@ if [ -e .env ]; then echo ".env already exists: delete it first to create a new 
 hex() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 b64() { head -c 32 /dev/urandom | base64; }
 uuid() { cat /proc/sys/kernel/random/uuid; }
+# The socket of the engine that runs this container: Docker, or Podman rootful or rootless.
+# Podman creates /run/.containerenv in its containers. Under rootless Podman, the root user of
+# the container is the user of the host, and /proc/self/uid_map gives its uid.
+socket() {
+  if [ ! -e /run/.containerenv ]; then echo /var/run/docker.sock; return; fi
+  uid=$(awk '$1 == 0 { print $2 }' /proc/self/uid_map)
+  if [ "$uid" = 0 ]; then echo /run/podman/podman.sock; else echo "/run/user/$uid/podman/podman.sock"; fi
+}
 
 umask 077
 tr -d '\r' < .env.sample | while IFS= read -r line || [ -n "$line" ]; do
@@ -15,6 +23,7 @@ tr -d '\r' < .env.sample | while IFS= read -r line || [ -n "$line" ]; do
   key=${line%%=*}
   case "$key" in
     POSTGRES_USER|RABBITMQ_DEFAULT_USER|S3_ACCESS_KEY) value=xtm ;;
+    CONTAINER_ENGINE_SOCKET) value=$(socket) ;;
     SMTP_HOST) value=localhost ;;
     SMTP_PORT) value=25 ;;
     SMTP_AUTH|SMTP_SSL_ENABLE) value=false ;;
