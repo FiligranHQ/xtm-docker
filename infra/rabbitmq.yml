@@ -15,7 +15,9 @@ services:
       - amqpdata:/var/lib/rabbitmq
     restart: always
     healthcheck:
-      test: rabbitmq-diagnostics -q ping
+      # rabbitmq-diagnostics runs as root, and creates the Erlang cookie when it is missing. Podman runs
+      # the first check at once: without the test, a cookie owned by root stops the first start of RabbitMQ.
+      test: ["CMD-SHELL", "test -f /var/lib/rabbitmq/.erlang.cookie && rabbitmq-diagnostics -q ping"]
       interval: 30s
       timeout: 30s
       retries: 3
