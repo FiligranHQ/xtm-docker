@@ -106,13 +106,19 @@ Requirements:
 
 ```bash
 git clone https://github.com/FiligranHQ/xtm-docker.git && cd xtm-docker
-sudo sysctl -w vm.max_map_count=1048575   # Elasticsearch, on Linux hosts
 ```
 
-To keep `vm.max_map_count` after a reboot, write it to a file of `/etc/sysctl.d/`:
+On a Linux host, Elasticsearch needs `vm.max_map_count` at 1048576 or more, as [Increase virtual memory](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count) in the Elasticsearch documentation explains. Check its value:
 
 ```bash
-echo 'vm.max_map_count = 1048575' | sudo tee /etc/sysctl.d/90-xtm-elasticsearch.conf
+sysctl vm.max_map_count
+```
+
+If it is lower than 1048576, set it to 1048576 now, and write it to a file of `/etc/sysctl.d/` to keep it after a reboot:
+
+```bash
+sudo sysctl -w vm.max_map_count=1048576
+echo 'vm.max_map_count = 1048576' | sudo tee /etc/sysctl.d/90-xtm-elasticsearch.conf
 ```
 
 Create the configuration:
@@ -339,7 +345,7 @@ Back up the stack first, as [Back up before an upgrade](#back-up-before-an-upgra
 
 ## Troubleshooting
 
-**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. Elasticsearch needs `vm.max_map_count=1048575` on the host. A one-shot init service (`openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
+**A service does not start.** Read `docker compose ps` and `docker compose logs <service>`. On a Linux host, Elasticsearch needs `vm.max_map_count` at 1048576 or more ([Increase virtual memory](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)). A one-shot init service (`openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init`) that exits with an error keeps its product down. Its error message usually names the missing value of `.env`.
 
 **Check each integration direction.** First, check that the caller reaches the callee on the internal network. Then, check what the callee shows:
 
