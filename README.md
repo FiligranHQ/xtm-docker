@@ -100,7 +100,7 @@ Requirements:
 
 - Docker Engine 20.10+ or Podman, with Docker Compose v2.20.2+
 - Under Podman: prepare the host once, as [Podman](#podman) describes
-- Minimum 32 GB RAM, and 64 GB for production. This stack runs on one host. For a larger deployment, size each product with its own documentation, such as the [OpenCTI requirements](https://docs.opencti.io/latest/deployment/overview/).
+- Minimum 32 GB RAM, and 64 GB for production
 - At least 50GB available disk space
 - On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation. `modules/xtm-one.yml` sets its platform to `linux/amd64`, so you need nothing else.
 
