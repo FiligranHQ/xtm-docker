@@ -26,7 +26,7 @@ jobs:
     name: docker compose config
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Render the Compose file with .env.sample
         run: |
           set -euo pipefail
@@ -47,7 +47,7 @@ jobs:
     env:
       COMPOSE: ${{ matrix.compose }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # As in the README: the API socket of rootless Podman, which XTM Composer uses.
       # podman compose runs Docker Compose, which the runner has.
