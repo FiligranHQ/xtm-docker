@@ -34,24 +34,41 @@ jobs:
           docker compose config --quiet
           docker compose --profile opensandbox config --quiet
 
+  # The whole stack, under Docker and under rootless Podman, with Docker Compose in both cases.
   start-stack:
-    name: docker compose up
+    name: ${{ matrix.compose }} up
     needs: validate-compose
     runs-on: ubuntu-26.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        compose: [docker compose, podman compose]
+    env:
+      COMPOSE: ${{ matrix.compose }}
     steps:
       - uses: actions/checkout@v4
+
+      # As in the README: the API socket of rootless Podman, which XTM Composer uses.
+      # podman compose runs Docker Compose, which the runner has.
+      - name: Prepare Podman
+        if: matrix.compose == 'podman compose'
+        run: |
+          set -euo pipefail
+          systemctl --user enable --now podman.socket
+          podman version
+          podman compose version
 
       # As in the README: the configuration from init.yml, and the Elasticsearch heap for a 16 GB host.
       - name: Create .env
         run: |
           set -euo pipefail
-          docker compose -f init.yml run --rm init
+          $COMPOSE -f init.yml run --rm init
           sed -i 's/^ELASTIC_MEMORY_SIZE=.*/ELASTIC_MEMORY_SIZE=2G/' .env
           sudo sysctl -w vm.max_map_count=1048576
 
       - name: Start the stack
-        run: docker compose up -d
+        run: $COMPOSE up -d
 
       # Ready: every container is healthy, or running without a health check, or exited with code 0.
       # The check runs again 2 minutes later, to catch a service that stops after its start.
@@ -59,13 +76,13 @@ jobs:
         run: |
           set -euo pipefail
           not_ready() {
-            docker compose ps -a --format json | jq -s -r 'flatten | .[]
+            $COMPOSE ps -a --format json | jq -s -r 'flatten | .[]
               | select((.State == "exited" and .ExitCode == 0) | not)
               | select(.State != "running" or ((.Health // "") != "" and .Health != "healthy"))
               | "\(.Name) \(.State) \(.Health // "") \(.ExitCode)"'
           }
           failed() {
-            docker compose ps -a --format json | jq -s -r 'flatten | .[]
+            $COMPOSE ps -a --format json | jq -s -r 'flatten | .[]
               | select(.State == "exited" and .ExitCode != 0) | .Name'
           }
           wait_ready() {
@@ -84,8 +101,8 @@ jobs:
 
       - name: Show the services
         if: always()
-        run: docker compose ps -a
+        run: $COMPOSE ps -a
 
       - name: Show the logs
         if: failure()
-        run: docker compose logs --no-color --tail 200
+        run: $COMPOSE logs --no-color --tail 200
