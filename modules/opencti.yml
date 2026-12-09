@@ -14,6 +14,9 @@ services:
       - APP__ADMIN__PASSWORD=${OPENCTI_ADMIN_PASSWORD}
       - APP__ADMIN__TOKEN=${OPENCTI_ADMIN_TOKEN}
       - APP__ENCRYPTION_KEY=${OPENCTI_ENCRYPTION_KEY}
+      - APP__HTTPS_CERT__KEY=${OPENCTI_HTTPS_CERT_KEY:-}
+      - APP__HTTPS_CERT__CRT=${OPENCTI_HTTPS_CERT_CRT:-}
+      - APP__HTTPS_CERT__COOKIE_SECURE=${OPENCTI_HTTPS_COOKIE_SECURE:-false}
       - APP__APP_LOGS__LOGS_LEVEL=error
       - REDIS__HOSTNAME=redis
       - REDIS__PORT=6379
@@ -47,6 +50,8 @@ services:
       # connector, refused by default since OpenCTI 7.261109.0 (OpenAEV-Platform/openaev#9647).
       # Remove once a released OpenAEV no longer needs it.
       - APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false
+    volumes:
+      - ./certs:/opt/opencti/certs:ro
     ports:
       - "${OPENCTI_PORT}:8080"
     depends_on:
@@ -60,14 +65,14 @@ services:
         condition: service_healthy
     restart: always
     healthcheck:
-      test:  ["CMD", "wget", "-qO-", "http://opencti:8080/health?health_access_key=${OPENCTI_HEALTHCHECK_ACCESS_KEY}"]
+      test:  ["CMD", "wget", "-qO-", "--no-check-certificate", "${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080/health?health_access_key=${OPENCTI_HEALTHCHECK_ACCESS_KEY}"]
       interval: 10s
       timeout: 5s
       retries: 20
   worker:
     image: docker.io/opencti/worker:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
     depends_on:
       opencti:
@@ -84,7 +89,7 @@ services:
   connector-export-file-stix:
     image: docker.io/opencti/connector-export-file-stix:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       # Token of a service account in a group with the "Bypass all capabilities" capability, such as Administrators:
       # an export connector impersonates the user requesting the export. Falls back to the admin token when not set.
       - OPENCTI_TOKEN=${CONNECTOR_EXPORT_FILE_STIX_TOKEN:-${OPENCTI_ADMIN_TOKEN}}
@@ -99,7 +104,7 @@ services:
   connector-export-file-csv:
     image: docker.io/opencti/connector-export-file-csv:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       # Token of a service account in a group with the "Bypass all capabilities" capability, such as Administrators:
       # an export connector impersonates the user requesting the export. Falls back to the admin token when not set.
       - OPENCTI_TOKEN=${CONNECTOR_EXPORT_FILE_CSV_TOKEN:-${OPENCTI_ADMIN_TOKEN}}
@@ -114,7 +119,7 @@ services:
   connector-export-file-txt:
     image: docker.io/opencti/connector-export-file-txt:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       # Token of a service account in a group with the "Bypass all capabilities" capability, such as Administrators:
       # an export connector impersonates the user requesting the export. Falls back to the admin token when not set.
       - OPENCTI_TOKEN=${CONNECTOR_EXPORT_FILE_TXT_TOKEN:-${OPENCTI_ADMIN_TOKEN}}
@@ -129,7 +134,7 @@ services:
   connector-import-file-stix:
     image: docker.io/opencti/connector-import-file-stix:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true # Runs with its own service account, created with the token above
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL=100
@@ -146,7 +151,7 @@ services:
   connector-import-document:
     image: docker.io/opencti/connector-import-document:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true # Runs with its own service account, created with the token above
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL=100
@@ -165,7 +170,7 @@ services:
   connector-import-file-yara:
     image: docker.io/opencti/connector-import-file-yara:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true # Runs with its own service account, created with the token above
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL=100
@@ -182,7 +187,7 @@ services:
   connector-analysis:
     image: docker.io/opencti/connector-import-document:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true # Runs with its own service account, created with the token above
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL=100
@@ -200,7 +205,7 @@ services:
   connector-import-external-reference:
     image: docker.io/opencti/connector-import-external-reference:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true # Runs with its own service account, created with the token above
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL=100
@@ -218,7 +223,7 @@ services:
   connector-opencti:
     image: docker.io/opencti/connector-opencti:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_ID=${CONNECTOR_OPENCTI_ID}
       - "CONNECTOR_NAME=OpenCTI Datasets"
@@ -232,7 +237,7 @@ services:
   connector-mitre:
     image: docker.io/opencti/connector-mitre:7.261207.0
     environment:
-      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTOR_ID=${CONNECTOR_MITRE_ID}
       - CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true

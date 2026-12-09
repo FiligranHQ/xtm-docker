@@ -81,7 +81,7 @@ services:
       # `openaev.enabled-dev-features`), so we inject them via
       # SPRING_APPLICATION_JSON instead of env vars with a hyphen.
       # BULK_SNAPSHOT_EXPORT is the preview feature OpenCRQ's OpenAEV connector reads snapshots from.
-      - SPRING_APPLICATION_JSON={"openaev":{"enabled-dev-features":"BULK_SNAPSHOT_EXPORT","xtm":{"opencti":{"api-url":"http://opencti:8080/graphql"},"opencrq":{"api-url":"http://opencrq:3002/trpc"}}}}
+      - SPRING_APPLICATION_JSON={"openaev":{"enabled-dev-features":"BULK_SNAPSHOT_EXPORT","xtm":{"opencti":{"api-url":"${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080/graphql"},"opencrq":{"api-url":"http://opencrq:3002/trpc"}}}}
       - OPENAEV_XTM_OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
       # OpenCRQ (default tenant): pivots and product switcher, with OpenCRQ's admin token as bearer
       - OPENAEV_XTM_OPENCRQ_URL=${OPENCRQ_EXTERNAL_SCHEME}://${OPENCRQ_HOST}:${OPENCRQ_PORT}
