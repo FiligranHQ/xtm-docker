@@ -237,7 +237,7 @@ XTM_ONE_CUSTOM_TOOL_SANDBOX=opensandbox
 | OpenCTI | Import Document, Analysis | Import and analyse PDF, HTML and text documents |
 | OpenCTI | Import External Reference | Import external references |
 | OpenCTI | OpenCTI Datasets, MITRE ATT&CK | Default marking definitions and identities, the ATT&CK framework |
-| OpenAEV | MITRE ATT&CK, OpenAEV Datasets | Attack techniques, default datasets and configurations |
+| OpenAEV | MITRE ATT&CK, OpenAEV Scenarios | Attack techniques, Filigran scenarios and payloads |
 | OpenAEV | Atomic Red Team | Red Canary's Atomic Red Team tests |
 | OpenAEV | NVD NIST CVE | CVE data from NVD (an API key is recommended) |
 | OpenAEV | Nmap, Nuclei injectors | Network and vulnerability scanning |
