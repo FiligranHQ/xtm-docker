@@ -74,7 +74,7 @@ services:
       - XTM_ONE__PLATFORM_URL=${OPENCRQ_EXTERNAL_SCHEME}://${OPENCRQ_HOST}:${OPENCRQ_PORT}
       # OpenCTI and OpenAEV connectors, keyed by the id of the tenant every new OpenCRQ starts with.
       # OpenCRQ creates and binds its "OpenCRQ threat feed" live stream in OpenCTI at start.
-      - CONNECTORS__OPENCTI__01a043da-ff47-72c2-aaa4-7da56d85c83e__URL=http://opencti:8080
+      - CONNECTORS__OPENCTI__01a043da-ff47-72c2-aaa4-7da56d85c83e__URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - CONNECTORS__OPENCTI__01a043da-ff47-72c2-aaa4-7da56d85c83e__TOKEN=${OPENCTI_ADMIN_TOKEN}
       - CONNECTORS__OPENAEV__01a043da-ff47-72c2-aaa4-7da56d85c83e__URL=http://openaev:8080
       - CONNECTORS__OPENAEV__01a043da-ff47-72c2-aaa4-7da56d85c83e__TOKEN=${OPENAEV_ADMIN_TOKEN}
