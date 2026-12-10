@@ -96,11 +96,14 @@ Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOS
 
 ## Quick start
 
+> [!WARNING]
+> As is, this Docker Compose setup is suitable for development and pre-production environments. A production deployment needs more planning than running this setup unchanged: sizing, high availability, backups, security hardening and monitoring.
+
 Requirements:
 
 - Docker Engine 20.10+ or Podman, with Docker Compose v2.20.2+
 - Under Podman: prepare the host once, as [Podman](#podman) describes
-- Minimum 32 GB RAM, and 64 GB for production
+- Minimum 32 GB RAM
 - At least 50GB available disk space
 - On a Mac with an Apple chip (or any ARM machine): Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for amd64 only and runs through emulation. `modules/xtm-one.yml` sets its platform to `linux/amd64`, so you need nothing else.
 
