@@ -7,7 +7,7 @@ services:
   # Role and database of OpenAEV in the shared pgsql instance. The role owns its database and is not a
   # superuser: OpenAEV's migrations create hstore and pg_trgm, which a database owner can create.
   openaev-db-init:
-    image: docker.io/pgvector/pgvector:0.8.7-pg17
+    image: docker.io/pgvector/pgvector:1.0.0-pg17
     environment:
       PGHOST: pgsql
       PGUSER: ${POSTGRES_USER}
