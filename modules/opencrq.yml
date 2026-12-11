@@ -34,7 +34,7 @@ services:
   # OpenCRQ does not create its bucket in production: it stops at boot when it is missing.
   # RustFS has no client of its own: the AWS CLI speaks its S3 API.
   opencrq-bucket-init:
-    image: docker.io/amazon/aws-cli:2.43.3
+    image: docker.io/amazon/aws-cli:2.43.4
     environment:
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
