@@ -8,7 +8,7 @@ services:
   # role is not a superuser, and only a superuser can create pgvector (not a trusted
   # extension). Unlike /docker-entrypoint-initdb.d, it also runs on an existing volume.
   xtm-one-db-init:
-    image: docker.io/pgvector/pgvector:0.8.7-pg17
+    image: docker.io/pgvector/pgvector:1.0.0-pg17
     environment:
       PGHOST: pgsql
       PGUSER: ${POSTGRES_USER}
