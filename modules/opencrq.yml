@@ -49,7 +49,7 @@ services:
     restart: "no"
 
   opencrq:
-    image: docker.io/filigran/opencrq:0.261206.0
+    image: docker.io/filigran/opencrq:0.261210.0
     environment:
       - HTTP_SERVER__HOST=0.0.0.0
       - HTTP_SERVER__PORT=3002
