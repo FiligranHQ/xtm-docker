@@ -66,7 +66,7 @@ services:
   xtm-one:
     # Published for linux/amd64 only: runs through emulation on ARM (Rosetta on Docker Desktop)
     platform: linux/amd64
-    image: docker.io/xtmone/platform:1.261207.3
+    image: docker.io/xtmone/platform:1.261210.1
     environment:
       <<: *xtm-one-environment
       # Internal API endpoints for platform integrations (Docker hostnames)
@@ -108,7 +108,7 @@ services:
   xtm-one-worker: &xtm-one-worker
     # Published for linux/amd64 only: runs through emulation on ARM (Rosetta on Docker Desktop)
     platform: linux/amd64
-    image: docker.io/xtmone/worker:1.261207.3
+    image: docker.io/xtmone/worker:1.261210.1
     environment:
       <<: *xtm-one-environment
       # A stopping worker lets the renders it draws end, for 20 minutes at most

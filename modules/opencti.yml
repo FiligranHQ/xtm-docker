@@ -5,7 +5,7 @@ services:
   ###########################
 
   opencti:
-    image: docker.io/opencti/platform:7.261207.0
+    image: docker.io/opencti/platform:7.261210.0
     environment:
       - NODE_OPTIONS=--max-old-space-size=8096
       - APP__PORT=8080
@@ -65,7 +65,7 @@ services:
       timeout: 5s
       retries: 20
   worker:
-    image: docker.io/opencti/worker:7.261207.0
+    image: docker.io/opencti/worker:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -82,7 +82,7 @@ services:
   ###########################
 
   connector-export-file-stix:
-    image: docker.io/opencti/connector-export-file-stix:7.261207.0
+    image: docker.io/opencti/connector-export-file-stix:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       # Token of a service account in a group with the "Bypass all capabilities" capability, such as Administrators:
@@ -97,7 +97,7 @@ services:
       opencti:
         condition: service_healthy
   connector-export-file-csv:
-    image: docker.io/opencti/connector-export-file-csv:7.261207.0
+    image: docker.io/opencti/connector-export-file-csv:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       # Token of a service account in a group with the "Bypass all capabilities" capability, such as Administrators:
@@ -112,7 +112,7 @@ services:
       opencti:
         condition: service_healthy
   connector-export-file-txt:
-    image: docker.io/opencti/connector-export-file-txt:7.261207.0
+    image: docker.io/opencti/connector-export-file-txt:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       # Token of a service account in a group with the "Bypass all capabilities" capability, such as Administrators:
@@ -127,7 +127,7 @@ services:
       opencti:
         condition: service_healthy
   connector-import-file-stix:
-    image: docker.io/opencti/connector-import-file-stix:7.261207.0
+    image: docker.io/opencti/connector-import-file-stix:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -144,7 +144,7 @@ services:
       opencti:
         condition: service_healthy
   connector-import-document:
-    image: docker.io/opencti/connector-import-document:7.261207.0
+    image: docker.io/opencti/connector-import-document:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -163,7 +163,7 @@ services:
       opencti:
         condition: service_healthy
   connector-import-file-yara:
-    image: docker.io/opencti/connector-import-file-yara:7.261207.0
+    image: docker.io/opencti/connector-import-file-yara:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -180,7 +180,7 @@ services:
       opencti:
         condition: service_healthy
   connector-analysis:
-    image: docker.io/opencti/connector-import-document:7.261207.0
+    image: docker.io/opencti/connector-import-document:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -198,7 +198,7 @@ services:
       opencti:
         condition: service_healthy
   connector-import-external-reference:
-    image: docker.io/opencti/connector-import-external-reference:7.261207.0
+    image: docker.io/opencti/connector-import-external-reference:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -216,7 +216,7 @@ services:
   ###########################
 
   connector-opencti:
-    image: docker.io/opencti/connector-opencti:7.261207.0
+    image: docker.io/opencti/connector-opencti:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
@@ -230,7 +230,7 @@ services:
       opencti:
         condition: service_healthy      
   connector-mitre:
-    image: docker.io/opencti/connector-mitre:7.261207.0
+    image: docker.io/opencti/connector-mitre:7.261210.0
     environment:
       - OPENCTI_URL=http://opencti:8080
       - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
