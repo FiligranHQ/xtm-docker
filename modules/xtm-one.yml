@@ -56,7 +56,7 @@ services:
       - LOG_FORMAT=${XTM_ONE_LOG_FORMAT}
       - ENTERPRISE_LICENSE=${XTM_ONE_ENTERPRISE_LICENSE}
       # Internal API endpoints for platform integrations (Docker hostnames)
-      - OPENCTI_API_URL=http://opencti:8080
+      - OPENCTI_API_URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENAEV_API_URL=http://openaev:8080
       - OPENCRQ_API_URL=http://opencrq:3002
       # The URL OpenCTI and OpenAEV reach XTM One on (XTM__XTM_ONE_URL,

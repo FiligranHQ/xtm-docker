@@ -22,7 +22,7 @@ services:
       - MANAGER__NAME=OpenCTI Connector Manager
       - MANAGER__CREDENTIALS_KEY_FILEPATH=/keys/private_key.pem
       - OPENCTI__ENABLE=true
-      - OPENCTI__URL=http://opencti:8080
+      - OPENCTI__URL=${OPENCTI_INTERNAL_SCHEME:-http}://opencti:8080
       - OPENCTI__TOKEN=${OPENCTI_ADMIN_TOKEN}
       - OPENCTI__DAEMON__SELECTOR=docker
       - OPENCTI__DAEMON__DOCKER__NETWORK_MODE=${COMPOSE_PROJECT_NAME}_default
