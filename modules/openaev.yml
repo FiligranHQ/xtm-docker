@@ -33,7 +33,7 @@ services:
     restart: "no"
 
   openaev:
-    image: docker.io/openaev/platform:3.261210.0
+    image: docker.io/openaev/platform:3.261221.0
     environment:
       - OPENAEV_BASE-URL=${OPENAEV_EXTERNAL_SCHEME}://${OPENAEV_HOST}:${OPENAEV_PORT}
       - OPENAEV_AUTH-LOCAL-ENABLE=true
@@ -113,7 +113,7 @@ services:
   ###########################
 
   collector-mitre-attack:
-    image: docker.io/openaev/collector-mitre-attack:3.261210.0
+    image: docker.io/openaev/collector-mitre-attack:3.261221.0
     environment:
       - OPENAEV_URL=http://openaev:8080
       - OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}
@@ -124,7 +124,7 @@ services:
         condition: service_healthy
     restart: always
   collector-scenarios:
-    image: docker.io/openaev/collector-scenarios:3.261210.0
+    image: docker.io/openaev/collector-scenarios:3.261221.0
     environment:
       - OPENAEV_URL=http://openaev:8080
       - OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}
@@ -136,7 +136,7 @@ services:
         condition: service_healthy
     restart: always
   collector-atomic-red-team:
-    image: docker.io/openaev/collector-atomic-red-team:3.261210.0
+    image: docker.io/openaev/collector-atomic-red-team:3.261221.0
     environment:
       - OPENAEV_URL=http://openaev:8080
       - OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}
@@ -147,7 +147,7 @@ services:
         condition: service_healthy
     restart: always
   collector-nvd-nist-cve:
-    image: docker.io/openaev/collector-nvd-nist-cve:3.261210.0
+    image: docker.io/openaev/collector-nvd-nist-cve:3.261221.0
     environment:
       - OPENAEV_URL=http://openaev:8080
       - OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}
@@ -164,7 +164,7 @@ services:
   ###########################
       
   injector-nmap:
-    image: docker.io/openaev/injector-nmap:3.261210.0
+    image: docker.io/openaev/injector-nmap:3.261221.0
     environment:
       - OPENAEV_URL=http://openaev:8080
       - OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}
@@ -175,7 +175,7 @@ services:
         condition: service_healthy
     restart: always
   injector-nuclei:
-    image: docker.io/openaev/injector-nuclei:3.261210.0
+    image: docker.io/openaev/injector-nuclei:3.261221.0
     environment:
       - OPENAEV_URL=http://openaev:8080
       - OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}
