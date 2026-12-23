@@ -1,7 +1,7 @@
 services:
 
   elasticsearch:
-    image: docker.io/library/elasticsearch:9.5.7
+    image: docker.io/library/elasticsearch:9.6.0
     volumes:
       - esdata:/usr/share/elasticsearch/data
     environment:
