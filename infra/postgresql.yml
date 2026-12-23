@@ -4,7 +4,7 @@ services:
     # Shared by OpenAEV, XTM One and OpenCRQ. Each product has a role and a database of its own,
     # which its job creates: openaev-db-init, xtm-one-db-init and opencrq-db-init. XTM One needs
     # the pgvector extension.
-    image: docker.io/pgvector/pgvector:0.8.7-pg17
+    image: docker.io/pgvector/pgvector:1.0.0-pg17
     # OpenAEV (up to 20 connections), XTM One (up to 35 per process, tracing pool
     # included, over 2 web workers and its worker) and OpenCRQ (about 50 at peak)
     # exceed the default of 100
