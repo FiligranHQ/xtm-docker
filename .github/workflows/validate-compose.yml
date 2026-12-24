@@ -63,6 +63,18 @@ jobs:
           sed -i 's/^ELASTIC_MEMORY_SIZE=.*/ELASTIC_MEMORY_SIZE=2G/' .env
           sudo sysctl -w vm.max_map_count=1048576
 
+      # A CI run must not count as a real installation in Filigran's usage statistics.
+      # Compose merges this override file into the stack by itself.
+      - name: Turn off the usage telemetry of OpenCRQ
+        run: |
+          set -euo pipefail
+          cat > docker-compose.override.yml <<'EOF'
+          services:
+            opencrq:
+              environment:
+                - TELEMETRY__USAGE__ENABLED=false
+          EOF
+
       - name: Start the stack
         run: $COMPOSE up -d
 
