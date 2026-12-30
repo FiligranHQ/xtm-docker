@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/FiligranHQ/xtm-docker/actions/workflows/validate-compose.yml"><img src="https://github.com/FiligranHQ/xtm-docker/actions/workflows/validate-compose.yml/badge.svg?branch=main" alt="compose"></a>
-  <a href="https://docs.xtmone.io/latest/"><img src="https://img.shields.io/badge/docs-read-001BDA?style=flat-square&labelColor=0A0C1C" alt="docs"></a>
+  <a href="https://filigran.io/docs/"><img src="https://img.shields.io/badge/docs-read-001BDA?style=flat-square&labelColor=0A0C1C" alt="docs"></a>
   <a href="https://community.filigran.io"><img src="https://img.shields.io/badge/community-slack-001BDA?style=flat-square&labelColor=0A0C1C&logo=slack&logoColor=white" alt="community"></a>
 </p>
 
@@ -17,6 +17,7 @@ With this repository, you run the four products of the [XTM Platform](https://fi
 - [Integrations](#integrations)
 - [Quick start](#quick-start)
 - [Access](#access)
+- [Editions](#editions)
 - [Configuration](#configuration)
 - [Included modules](#included-modules)
 - [Operations](#operations)
@@ -92,7 +93,7 @@ Inside the stack, every call uses the service name as host name (`http://xtm-one
 | OpenCTI worker and connectors, XTM Composer | OpenCTI | `OPENCTI_ADMIN_TOKEN` | Ingestion and connector management |
 | OpenAEV collectors and injectors, XTM Composer | OpenAEV | `OPENAEV_ADMIN_TOKEN` | Collection, injection and collector management |
 
-Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOST`, `*_PORT`) as its identity. [XTM Platform integration](https://docs.xtmone.io/latest/deployment/xtm-suite-integration/) explains the public and internal URLs in detail.
+Each product signs its requests with its public URL (`*_EXTERNAL_SCHEME`, `*_HOST`, `*_PORT`) as its identity. [Connect the modules to each other](https://filigran.io/docs/deploy/configure/connect-modules/#public-and-internal-urls) explains the public and internal URLs in detail.
 
 ## Quick start
 
@@ -181,6 +182,28 @@ The containers run as your user, without root privileges. Run every command of t
 | RustFS (S3) API | http://localhost:9000 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` |
 
 The ports come from `XTM_ONE_PORT`, `OPENCTI_PORT`, `OPENCRQ_PORT` and `OPENAEV_PORT` in `.env`. The OpenAEV host port is also written in `modules/openaev.yml` (`8081:8080`): change both together. `XTM_ADMIN_EMAIL` is the admin email of XTM One, OpenCTI and OpenAEV, so the users match between them.
+
+## Editions
+
+Without a license, the stack starts in the Community Edition of the four products, free and open source. The Enterprise Edition uses the same images: a Filigran license turns it on, with nothing to reinstall. In XTM One, it runs the AI agents, the chat and the automations. [Editions and licensing](https://filigran.io/docs/start/editions/) lists what it adds to each product.
+
+One license, installed in XTM One, is enough for the stack. When OpenCTI, OpenAEV and OpenCRQ register with XTM One, at their start and then every 5 minutes, XTM One returns the license to them, and each product it covers turns on its Enterprise Edition.
+
+To try it:
+
+1. In XTM One, open **Administration > Settings > Platform** and copy the **Instance ID**.
+2. Request a trial license on the [Enterprise Edition trial page](https://filigran.io/enterprise-editions-trial/): choose XTM One and give this identifier. The license is free, lasts one month and arrives by email.
+3. On the same page of XTM One, in the **Enterprise License** card, click **Install License** and paste the certificate.
+
+To keep the license in the configuration instead, set `XTM_ONE_ENTERPRISE_LICENSE` in `.env` to the whole certificate, between double quotes, then run `docker compose up -d`:
+
+```bash
+XTM_ONE_ENTERPRISE_LICENSE="-----BEGIN CERTIFICATE-----
+...
+-----END CERTIFICATE-----"
+```
+
+For a production license, [contact Filigran](https://filigran.io/contact/).
 
 ## Configuration
 
@@ -363,7 +386,7 @@ Back up the stack first, as [Back up before an upgrade](#back-up-before-an-upgra
 | OpenCRQ → OpenAEV | `docker compose exec opencrq wget -qO- "http://openaev:8080/api/health?health_access_key=$OPENAEV_HEALTHCHECK_KEY"` | The OpenAEV connector in OpenCRQ **Integrations** |
 | OpenAEV → OpenCRQ | `docker compose exec openaev wget -S --spider http://opencrq:3002/` (any HTTP status answers: the port is reached) | The OpenCRQ pivots and product switcher in OpenAEV |
 
-The `$...` values are read from your shell: export them from `.env` first, or paste them. When every direction is reachable and a product still shows as not connected, check that `PLATFORM_REGISTRATION_TOKEN` and the admin tokens are the same on both sides, that the clocks of the host are synchronised (the tokens between the products live 10 minutes), and see the [XTM One troubleshooting](https://docs.xtmone.io/latest/deployment/troubleshooting/) page.
+The `$...` values are read from your shell: export them from `.env` first, or paste them. When every direction is reachable and a product still shows as not connected, check that `PLATFORM_REGISTRATION_TOKEN` and the admin tokens are the same on both sides, that the clocks of the host are synchronised (the tokens between the products live 10 minutes), and see [Troubleshoot XTM One](https://filigran.io/docs/deploy/operate/xtm-one/#troubleshoot-xtm-one).
 
 **OpenAEV fails to register its coverage connector in OpenCTI.** OpenAEV sends a GraphQL introspection query that OpenCTI refuses by default since `7.261109.0`. `modules/opencti.yml` allows it on OpenCTI (`APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false`) until a released OpenAEV no longer needs it ([OpenAEV-Platform/openaev#9647](https://github.com/OpenAEV-Platform/openaev/issues/9647)).
 
